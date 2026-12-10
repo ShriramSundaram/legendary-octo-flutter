@@ -2,197 +2,72 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:germanreminder/frontPage.dart';
+import 'data/signup_validation.dart';
+import 'data/google_account_sign_in.dart';
+import 'google_account_button.dart';
+import 'onboardingScreen.dart';
 
 class SignUpPage extends StatefulWidget {
+  const SignUpPage(
+      {super.key, this.register, this.googleSignIn, this.onAuthenticated});
+  final Future<void> Function(String email, String password)? register;
+  final Future<bool> Function()? googleSignIn;
+  final VoidCallback? onAuthenticated;
   @override
   State<SignUpPage> createState() => _SignUpPageState();
 }
 
 class _SignUpPageState extends State<SignUpPage> {
-  final userName = TextEditingController();
   final emailAddress = TextEditingController();
   final password = TextEditingController();
   final confirmPassword = TextEditingController();
 
-  final currentUser = FirebaseAuth.instance.currentUser;
+  bool _signingUp = false;
+  bool _googleBusy = false;
+  bool get _busy => _signingUp || _googleBusy;
 
   bool _obscureTextConfirmPassword = true;
   bool _obscureTextPassword = true;
 
-  void SignUp() async {
+  Future<void> _message(String title, String message) => showDialog<void>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+              title: Text(title),
+              content: Text(message),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text('Close'))
+              ]));
+
+  Future<void> SignUp() async {
+    if (_busy) return;
+    final email = emailAddress.text.trim();
+    final secret = password.text.trim();
+    final validationError =
+        signupInputError(email, secret, confirmPassword.text);
+    if (validationError != null) {
+      await _message('Check your details', validationError);
+      return;
+    }
+    setState(() => _signingUp = true);
     try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: emailAddress.text.trim(), password: password.text.trim());
-      if (ConfirmPassword()) {
-        showDialog(
-            context: context,
-            builder: (context) => CupertinoAlertDialog(
-                  title: Text('Congratulations!!!!'),
-                  content: Text(
-                      'You have signed Up Successfully, Verification Email sent to your mail id'),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        goToFrontScreen(context);
-                        SettingUpUserDatabase();
-                        SendVerificationEmail();
-                      },
-                      child: Text('Close'),
-                    )
-                  ],
-                ));
+      final register = widget.register;
+      if (register != null) {
+        await register(email, secret);
       } else {
-        showDialog(
-            context: context,
-            builder: (context) => CupertinoAlertDialog(
-                  title: Text('Alert !!!!'),
-                  content: Text('Not Matching Password \n'),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        goToFrontScreen(context);
-                        // SettingUpUserDatabase();
-                      },
-                      child: Text('Close'),
-                    )
-                  ],
-                ));
-      } // Create Alert, saying SignUp Successful
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'weak-password') {
-        showDialog(
-            context: context,
-            builder: (context) => CupertinoAlertDialog(
-                  title: Text('Alert !!!!'),
-                  content: Text('Weak Password \n' +
-                      'Mininum 8 Characters (AlphaNumeric)'),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        goToFrontScreen(context);
-                        // SettingUpUserDatabase();
-                      },
-                      child: Text('Close'),
-                    )
-                  ],
-                ));
-        print('weak password!!');
-      } else if (e.code == 'email-already-in-use') {
-        showDialog(
-            context: context,
-            builder: (context) => CupertinoAlertDialog(
-                  title: Text('Alert !!!!'),
-                  content: Text('Email already in use'),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        goToFrontScreen(context);
-                        // SettingUpUserDatabase();
-                      },
-                      child: Text('Close'),
-                    )
-                  ],
-                ));
-        print('email-already-in-use');
-      } else if (e.code == 'operation-not-allowed') {
-        showDialog(
-            context: context,
-            builder: (context) => CupertinoAlertDialog(
-                  title: Text('Alert !!!!'),
-                  content: Text('Operation Not Allowed'),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        goToFrontScreen(context);
-                        // SettingUpUserDatabase();
-                      },
-                      child: Text('Close'),
-                    )
-                  ],
-                ));
-        print('user-not-found!!');
-      } else if (e.code == 'wrong-password') {
-        showDialog(
-            context: context,
-            builder: (context) => CupertinoAlertDialog(
-                  title: Text('Alert !!!!'),
-                  content: Text('Wrong Password'),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        goToFrontScreen(context);
-                        // SettingUpUserDatabase();
-                      },
-                      child: Text('Close'),
-                    )
-                  ],
-                ));
-      } else if (e.code == 'invalid-email') {
-        showDialog(
-            context: context,
-            builder: (context) => CupertinoAlertDialog(
-                  title: Text('Alert !!!!'),
-                  content: Text('invalid-email'),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        goToFrontScreen(context);
-                        // SettingUpUserDatabase();
-                      },
-                      child: Text('Close'),
-                    )
-                  ],
-                ));
-      } else {
-        showDialog(
-            context: context,
-            builder: (context) => CupertinoAlertDialog(
-                  title: Text('Alert !!!!'),
-                  content: Text(e.code.toString()),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        goToFrontScreen(context);
-                        // SettingUpUserDatabase();
-                      },
-                      child: Text('Close'),
-                    )
-                  ],
-                ));
+        await FirebaseAuth.instance
+            .createUserWithEmailAndPassword(email: email, password: secret);
       }
-    }
-  }
-
-  void SettingUpUserDatabase() {
-    // Personal-word subcollections are created on first save. Never reset
-    // a legacy array during a retried signup flow.
-  }
-  bool ConfirmPassword() {
-    if (password.text.trim() == confirmPassword.text.trim()) {
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  void SendVerificationEmail() async {
-    try {
-      currentUser!.sendEmailVerification();
-    } on FirebaseAuthException catch (e) {
-      showDialog(
-          context: context,
-          builder: (context) => CupertinoAlertDialog(
-                title: Text('Alert !!!!'),
-                content: Text(e.message.toString()),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text('Close'),
-                  )
-                ],
-              ));
+      if (!mounted) return;
+      await _message('Account created',
+          'On the next screen, tap Send verification email, then open the link in your inbox.');
+      if (mounted) goToFrontScreen(context);
+    } catch (error) {
+      if (mounted)
+        await _message('Could not sign up', signupErrorMessage(error));
+    } finally {
+      if (mounted) setState(() => _signingUp = false);
     }
   }
 
@@ -203,7 +78,6 @@ class _SignUpPageState extends State<SignUpPage> {
 
   @override
   void dispose() {
-    userName.dispose();
     emailAddress.dispose();
     password.dispose();
     confirmPassword.dispose();
@@ -211,206 +85,179 @@ class _SignUpPageState extends State<SignUpPage> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-        appBar: AppBar(
-          title: const Text('SignUp', textDirection: TextDirection.ltr),
-          automaticallyImplyLeading: false,
-          centerTitle: true,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => goToFrontScreen(context),
-          ),
-        ),
-        backgroundColor: Colors.deepPurpleAccent[300],
-        body: SingleChildScrollView(
-            child: Center(
-                child: Column(children: <Widget>[
-          Container(
-            width: 250,
-            child: Icon(
-              Icons.lock,
-              size: 170,
-            ),
-          ),
-          Container(
-            height: 15,
-          ),
-          Container(
-            width: 320,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(16.0),
-            margin: EdgeInsets.only(top: 20.0),
-            decoration: BoxDecoration(
-                border: Border.all(
-                    color: Color.fromARGB(255, 175, 134, 246),
-                    style: BorderStyle.solid),
-                borderRadius: BorderRadius.all(Radius.circular(20.0))),
-            child: TextField(
-              contextMenuBuilder: (context, editableTextState) {
-                return AdaptiveTextSelectionToolbar.editableText(
-                  editableTextState: editableTextState,
-                );
-              },
-              decoration: const InputDecoration(
-                  hintText: " Email ",
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.zero),
-              controller: emailAddress,
-              cursorRadius: const Radius.circular(2.0),
-              style: const TextStyle(
-                  fontFamily: "OpenSans",
-                  fontSize: 20.0,
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold),
-              scrollController: ScrollController(keepScrollOffset: mounted),
-            ),
-          ),
-          Container(
-            width: 320,
-            height: 60,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(16.0),
-            margin: EdgeInsets.only(top: 20.0),
-            decoration: BoxDecoration(
-                border: Border.all(
-                    color: Color.fromARGB(255, 175, 134, 246),
-                    style: BorderStyle.solid),
-                borderRadius: BorderRadius.all(Radius.circular(20.0))),
-            child: TextField(
-              obscureText: _obscureTextPassword,
-              contextMenuBuilder: (context, editableTextState) {
-                return AdaptiveTextSelectionToolbar.editableText(
-                  editableTextState: editableTextState,
-                );
-              },
-              decoration: InputDecoration(
-                  isCollapsed: true,
-                  hintText: "Password",
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _obscureTextPassword = !_obscureTextPassword;
-                      });
-                    },
-                    icon: Icon(
-                        _obscureTextPassword
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                        color: Color.fromARGB(255, 175, 134, 246)),
-                  )),
-              controller: password,
-              cursorRadius: const Radius.circular(2.0),
-              style: const TextStyle(
-                  fontFamily: "OpenSans",
-                  fontSize: 20.0,
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold),
-              scrollController: ScrollController(keepScrollOffset: mounted),
-            ),
-          ),
-          Container(
-            width: 320,
-            height: 60,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(16.0),
-            margin: EdgeInsets.only(top: 20.0),
-            decoration: BoxDecoration(
-                border: Border.all(
-                    color: Color.fromARGB(255, 175, 134, 246),
-                    style: BorderStyle.solid),
-                borderRadius: BorderRadius.all(Radius.circular(20.0))),
-            child: TextField(
-              obscureText: _obscureTextConfirmPassword,
-              contextMenuBuilder: (context, editableTextState) {
-                return AdaptiveTextSelectionToolbar.editableText(
-                  editableTextState: editableTextState,
-                );
-              },
-              decoration: InputDecoration(
-                  isCollapsed: true,
-                  hintText: "Confirm Password",
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _obscureTextConfirmPassword =
-                            !_obscureTextConfirmPassword;
-                      });
-                    },
-                    icon: Icon(
-                        _obscureTextConfirmPassword
-                            ? Icons.visibility
-                            : Icons.visibility_off,
-                        color: Color.fromARGB(255, 175, 134, 246)),
-                  )),
-              controller: confirmPassword,
-              cursorRadius: const Radius.circular(2.0),
-              style: const TextStyle(
-                  fontFamily: "OpenSans",
-                  fontSize: 20.0,
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold),
-              scrollController: ScrollController(keepScrollOffset: mounted),
-            ),
-          ),
-          SizedBox(
-            width: 10,
-            height: 40,
-          ),
-          Container(
-              width: 320,
-              alignment: Alignment.center,
-              padding: const EdgeInsets.all(8.0),
-              margin: const EdgeInsets.symmetric(horizontal: 20.0),
-              decoration: BoxDecoration(
-                  color: Color.fromARGB(255, 175, 134, 246),
-                  borderRadius: BorderRadius.circular(20)),
-              child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Color.fromARGB(255, 175, 134, 246),
-                    foregroundColor: Colors.black,
-                    minimumSize: Size(300, 50),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ).copyWith(
-                    overlayColor: WidgetStateProperty.resolveWith<Color?>(
-                      (Set<WidgetState> states) {
-                        if (states.contains(WidgetState.pressed))
-                          return Colors.deepPurple;
-                        return null;
-                      },
-                    ),
-                  ),
-                  onPressed: () {
-                    SignUp();
-                  },
-                  child: const Text(
-                    "SignUp",
-                    style: TextStyle(fontSize: 20.0, color: Colors.black),
-                  ))),
-          SizedBox(
-            width: 10,
-            height: 20,
-          ),
-          SizedBox(
-            width: 250,
-            child: TextButton(
-              onPressed: () {
-                goToFrontScreen(context);
-              },
-              child: const Text(
-                "I already have an account !!",
-                style: TextStyle(
-                    fontSize: 18.0,
-                    decoration: TextDecoration.underline,
-                    color: Colors.blue,
-                    fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
-        ]))));
+  Future<void> _continueWithGoogle() async {
+    if (_busy) return;
+    setState(() => _googleBusy = true);
+    try {
+      final signedIn = await (widget.googleSignIn ?? signInWithGoogle)();
+      if (!mounted || !signedIn) return;
+      if (widget.onAuthenticated != null) {
+        widget.onAuthenticated!();
+      } else {
+        goToFrontScreen(context);
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _googleBusy = false);
+        await _message(
+            'Could not sign in with Google', googleSignInErrorMessage(error));
+      }
+    } finally {
+      if (mounted) setState(() => _googleBusy = false);
+    }
   }
+
+  void _openLogin() => Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => OnBoardingScreen(showLogin: true)));
+
+  InputDecoration _decoration(String label, IconData icon) => InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon),
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)));
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+          backgroundColor: const Color(0xfffaf8ff),
+          resizeToAvoidBottomInset: true,
+          appBar: AppBar(
+              backgroundColor: const Color(0xfffaf8ff),
+              title: const Text('Create an account'),
+              leading: IconButton(
+                  tooltip: 'Back to log in',
+                  onPressed: _busy ? null : _openLogin,
+                  icon: const Icon(Icons.arrow_back))),
+          body: SafeArea(
+              child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.all(24),
+                  child: Center(
+                      child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: AutofillGroup(
+                              child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                const Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: CircleAvatar(
+                                        radius: 28,
+                                        backgroundColor: Color(0xffeee7fa),
+                                        child: Icon(Icons.auto_stories_rounded,
+                                            color: Color(0xff6750a4),
+                                            size: 30))),
+                                const SizedBox(height: 18),
+                                Text('Your German journey starts here.',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .headlineSmall
+                                        ?.copyWith(
+                                            fontWeight: FontWeight.w800)),
+                                const SizedBox(height: 8),
+                                const Text(
+                                    'Choose Google or create an account with your email.',
+                                    style: TextStyle(height: 1.4)),
+                                const SizedBox(height: 24),
+                                GoogleAccountButton(
+                                    busy: _googleBusy,
+                                    onPressed:
+                                        _busy ? null : _continueWithGoogle),
+                                const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 20),
+                                    child: Center(child: Text('or use email'))),
+                                TextField(
+                                    key: const Key('signup-email'),
+                                    controller: emailAddress,
+                                    enabled: !_busy,
+                                    keyboardType: TextInputType.emailAddress,
+                                    textInputAction: TextInputAction.next,
+                                    autofillHints: const [AutofillHints.email],
+                                    autocorrect: false,
+                                    decoration: _decoration(
+                                        'Email', Icons.email_outlined)),
+                                const SizedBox(height: 18),
+                                TextField(
+                                    key: const Key('signup-password'),
+                                    controller: password,
+                                    enabled: !_busy,
+                                    obscureText: _obscureTextPassword,
+                                    autocorrect: false,
+                                    enableSuggestions: false,
+                                    textInputAction: TextInputAction.next,
+                                    autofillHints: const [
+                                      AutofillHints.newPassword
+                                    ],
+                                    decoration: _decoration(
+                                            'Password', Icons.lock_outline)
+                                        .copyWith(
+                                            helperText:
+                                                'Use at least 6 characters.',
+                                            helperMaxLines: 2,
+                                            suffixIcon: IconButton(
+                                                tooltip: _obscureTextPassword
+                                                    ? 'Show password'
+                                                    : 'Hide password',
+                                                onPressed: _busy
+                                                    ? null
+                                                    : () => setState(() =>
+                                                        _obscureTextPassword =
+                                                            !_obscureTextPassword),
+                                                icon: Icon(_obscureTextPassword
+                                                    ? Icons.visibility
+                                                    : Icons.visibility_off)))),
+                                const SizedBox(height: 18),
+                                TextField(
+                                    key: const Key('signup-confirm-password'),
+                                    controller: confirmPassword,
+                                    enabled: !_busy,
+                                    obscureText: _obscureTextConfirmPassword,
+                                    autocorrect: false,
+                                    enableSuggestions: false,
+                                    textInputAction: TextInputAction.done,
+                                    onSubmitted: (_) => SignUp(),
+                                    autofillHints: const [
+                                      AutofillHints.newPassword
+                                    ],
+                                    decoration: _decoration('Confirm password',
+                                            Icons.lock_outline)
+                                        .copyWith(
+                                            suffixIcon: IconButton(
+                                                tooltip:
+                                                    _obscureTextConfirmPassword
+                                                        ? 'Show confirmation'
+                                                        : 'Hide confirmation',
+                                                onPressed: _busy
+                                                    ? null
+                                                    : () => setState(() =>
+                                                        _obscureTextConfirmPassword =
+                                                            !_obscureTextConfirmPassword),
+                                                icon: Icon(
+                                                    _obscureTextConfirmPassword
+                                                        ? Icons.visibility
+                                                        : Icons
+                                                            .visibility_off)))),
+                                const SizedBox(height: 24),
+                                FilledButton(
+                                    key: const Key('signup-submit'),
+                                    onPressed: _busy ? null : SignUp,
+                                    style: FilledButton.styleFrom(
+                                        backgroundColor:
+                                            const Color(0xff6750a4),
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 20, vertical: 16)),
+                                    child: Text(_signingUp
+                                        ? 'Creating your account…'
+                                        : 'Create account')),
+                                const SizedBox(height: 12),
+                                TextButton(
+                                    onPressed: _busy ? null : _openLogin,
+                                    child: const Text(
+                                        'Already have an account? Log in')),
+                              ]))))))));
 }

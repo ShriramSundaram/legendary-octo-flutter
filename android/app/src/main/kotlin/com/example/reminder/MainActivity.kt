@@ -8,6 +8,8 @@ class MainActivity : FlutterActivity() {
     private val feedback by lazy { LearningFeedback(this) }
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "german_reminder/support")
+            .setMethodCallHandler { call, result -> SupportLinks.handle(this, call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "german_reminder/reminders")
             .setMethodCallHandler { call, result -> ReminderAlarms.handle(this, call, result) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "german_reminder/learning_feedback")

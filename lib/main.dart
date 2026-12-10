@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:math';
 
 import 'data/account_store.dart';
+import 'data/cloud_runtime.dart';
+import 'data/privacy_runtime.dart';
+import 'data/firebase_account_deletion.dart';
+import 'cloud_status_panel.dart';
 import 'data/offline_vocabulary.dart';
 import 'data/offline_vocabulary_loader.dart';
 
@@ -16,7 +20,6 @@ import 'package:hive_flutter/adapters.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 // import 'package:responsive_framework/responsive_wrapper.dart';
 import 'notification_api.dart';
-import 'home_widgets.dart';
 import 'reminder_panel.dart';
 import 'reminder_runtime.dart';
 import 'reminder_destination.dart';
@@ -29,6 +32,7 @@ import 'learning_progress_panel.dart';
 
 import 'package:firebase_app_check/firebase_app_check.dart';
 
+final appNavigatorKey = GlobalKey<NavigatorState>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -60,10 +64,33 @@ void main() async {
   //SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   // Initialize local database
   await Hive.openBox('LocalDatabase');
+  LearningCloudRuntime.install();
+  LearningCloudRuntime.onDeletionDetected = (uid) async {
+    if (LearningCloudRuntime.uid == uid) await LearningCloudRuntime.bind(null);
+    if (AccountStore.activeUid == uid) {
+      try {
+        await ReminderRuntime.disableBeforeSignOut();
+      } catch (_) {}
+    }
+    await FirebaseAccountDeletion(uid).clearLocalAccount(uid);
+    if (FirebaseAuth.instance.currentUser?.uid == uid) {
+      await FirebaseAuth.instance.signOut();
+      appNavigatorKey.currentState?.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const FrontPage()), (_) => false);
+    }
+  };
+  await PrivacyRuntime.initialize().catchError((Object _) {
+    debugPrint('Optional diagnostics unavailable.');
+  });
   await NotificationApi.instance.initialize();
   AccountStore.activeUid = FirebaseAuth.instance.currentUser?.uid;
+  unawaited(LearningCloudRuntime.bind(AccountStore.activeUid));
+  unawaited(
+      PrivacyRuntime.bind(AccountStore.activeUid).catchError((Object _) {}));
   FirebaseAuth.instance.authStateChanges().listen((user) {
     AccountStore.activeUid = user?.uid;
+    unawaited(LearningCloudRuntime.bind(user?.uid));
+    unawaited(PrivacyRuntime.bind(user?.uid).catchError((Object _) {}));
     unawaited(ReminderRuntime.bindAccount(user?.uid).catchError((Object _) {
       debugPrint('Study reminder settings could not be restored.');
     }));
@@ -78,6 +105,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: appNavigatorKey,
       builder: (context, child) => ResponsiveBreakpoints.builder(
         child: BouncingScrollWrapper.builder(context, child!),
         breakpoints: [
@@ -107,6 +135,7 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   int _index = 0;
   int _homeRevision = 0;
+  final _homeScroll = ScrollController();
   List<OfflineWord> _offlineWords = [];
   bool _routingReminder = false;
   String? _activeReminderPayload;
@@ -217,6 +246,7 @@ class _MyHomePageState extends State<MyHomePage> {
       final payload = ReminderPayload.parse(raw);
       NotificationApi.pendingPayload = null;
       if (payload == null || !controller.accepts(payload)) return;
+      PrivacyRuntime.event('reminder_open');
       _activeReminderPayload = raw;
       navigated = true;
       await Navigator.of(context).push(MaterialPageRoute(
@@ -235,6 +265,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void dispose() {
     NotificationApi.unregisterTapHandler(_notificationHandler);
+    _homeScroll.dispose();
 
     unawaited(flutterTts.stop());
     super.dispose();
@@ -273,15 +304,20 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   @override
-  Widget build(BuildContext context) => LearningShell(
-      home: _buildHome(context),
-      onDestinationChanged: () {
-        unawaited(
-            flutterTts.stop().then<void>((_) {}).catchError((Object _) {}));
-      },
-      onHomeSelected: () {
-        if (mounted) setState(() => _homeRevision++);
-      });
+  Widget build(BuildContext context) => CloudRecoveryGate(
+      onSignOut: signOut,
+      child: LearningShell(
+          home: _buildHome(context),
+          onDestinationChanged: () {
+            unawaited(
+                flutterTts.stop().then<void>((_) {}).catchError((Object _) {}));
+          },
+          onHomeSelected: () {
+            if (mounted) setState(() => _homeRevision++);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted && _homeScroll.hasClients) _homeScroll.jumpTo(0);
+            });
+          }));
 
   Widget _buildHome(BuildContext context) {
     return Scaffold(
@@ -310,6 +346,7 @@ class _MyHomePageState extends State<MyHomePage> {
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
+          controller: _homeScroll,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           scrollDirection: Axis.vertical,
           physics: const BouncingScrollPhysics(),
@@ -322,11 +359,11 @@ class _MyHomePageState extends State<MyHomePage> {
                 children: <Widget>[
                   LearningProgressPanel(
                       key: ValueKey(_homeRevision),
+                      guidedHome: true,
                       level: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
                               .contains(hiveDB.get('CurrentLevel'))
                           ? hiveDB.get('CurrentLevel') as String
                           : 'A1'),
-                  const SizedBox(height: 12),
                   const SizedBox(height: 20),
                   ReminderPanel(
                     level: OfflineVocabulary.levelForCollection(
@@ -334,43 +371,17 @@ class _MyHomePageState extends State<MyHomePage> {
                     itemId:
                         _offlineWords.isEmpty ? null : _offlineWords[_index].id,
                     word: genericCollection[_index],
-                  ),
-                  const SizedBox(height: 28),
-                  const Text('Reminder word',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 8),
-                  HomeWordCard(word: genericCollection[_index]),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.volume_up),
-                        color: Colors.deepOrangeAccent,
-                        iconSize: 45.0,
-                        tooltip: "Audio",
-                        splashRadius: 25.0,
-                        splashColor: Colors.orangeAccent,
-                        onPressed: () {
-                          speak(genericCollection[_index]);
-                        },
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.play_arrow),
-                        color: Colors.deepOrangeAccent,
-                        iconSize: 45.0,
-                        tooltip: "Choose another reminder word",
-                        splashRadius: 25.0,
-                        splashColor: Colors.orangeAccent,
-                        onPressed: () {
-                          setState(() {
-                            //_index++;
-
-                            var ran = Random();
-                            _index = ran.nextInt(genericCollection.length);
-                          });
-                        },
-                      ),
-                    ],
+                    onSpeak: speak,
+                    onNextWord: () => setState(() {
+                      if (genericCollection.length > 1) {
+                        // Every press advances to a different word.
+                        _index = (_index +
+                                1 +
+                                Random()
+                                    .nextInt(genericCollection.length - 1)) %
+                            genericCollection.length;
+                      }
+                    }),
                   ),
                   SizedBox(
                     height: 16,

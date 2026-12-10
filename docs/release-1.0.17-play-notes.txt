@@ -1,0 +1,7 @@
+<en-US>
+- A compact Learning goals card with Words and Conversations tabs.
+- Separate daily conversation goals, with expandable activity and corrections.
+- Account-based cloud saving for learning progress and saved sessions. Wait for Synced before changing devices.
+- Cloud status, sync controls and saved-session access together in Profile.
+- Improved small-screen layouts and a scrollable mission-goal picker.
+</en-US>

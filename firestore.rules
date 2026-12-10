@@ -8,9 +8,15 @@ rules_version = '2';
 // schemaVersion:1 and reconciled:bool. Checkpoints never grant privileges.
 // contentV1: admin-published ContentItem schema; all client writes denied.
 // Generic: retained legacy reference content; all client writes denied.
+// cloudRecordsV1: per-writer learning checkpoints. Strict envelope, whitelisted
+// kind and bounded JSON payload; decoded domain schemas are checked by the app.
+// accountDeletionJobsV1/{uid}: server-owned deletion progress/security tombstone.
 service cloud.firestore {
   match /databases/{database}/documents {
     function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function activeOwner(uid) {
+      return owner(uid) && !exists(/databases/$(database)/documents/accountDeletionJobsV1/$(uid));
+    }
     function text(value, max) { return value is string && value.size() > 0 && value.size() <= max; }
     function count(value) { return value is int && value >= 0 && value <= 1000000; }
     function bounded() { return request.query.limit != null && request.query.limit <= 50; }
@@ -36,27 +42,50 @@ service cloud.firestore {
         count(d.invalidEntries) && d.reconciled is bool &&
         (!d.reconciled || (d.invalidEntries == 0 && d.copiedWords == d.uniqueWords));
     }
+    function validCloudRecord(d, id) {
+      return d.keys().hasAll(['schemaVersion','kind','key','writer','revision','payload','at','updatedAt']) &&
+        d.keys().hasOnly(['schemaVersion','kind','key','writer','revision','payload','at','updatedAt']) &&
+        id.matches('[a-f0-9]{64}') && d.schemaVersion == 1 &&
+        d.kind in ['learningAttempt','learningGoal','reviewState','reviewSession','reviewEvent','legacyDay','legacyCredit','wordGoal',
+          'missionGoal','missionAttempt','testAttempt','testResult','preference','reviewPointer','missionPointer'] &&
+        text(d.key,160) && d.writer is string && d.writer.matches('[a-f0-9]{32}') &&
+        d.revision is int && d.revision >= 1 && d.revision <= 1000000000 &&
+        text(d.payload,200000) && text(d.at,40) && d.updatedAt is timestamp && d.updatedAt == request.time;
+    }
     match /User/{uid} {
       allow get: if owner(uid);
       allow list, write: if false;
       match /personalWordsV1/{id} {
         allow get: if owner(uid);
         allow list: if owner(uid) && bounded();
-        allow create: if owner(uid) && validWord(request.resource.data, id);
+        allow create: if activeOwner(uid) && validWord(request.resource.data, id);
         // Identity and exact source text are immutable. Repeated copies are no-ops.
-        allow update: if owner(uid) && validWord(request.resource.data, id) && request.resource.data == resource.data;
+        allow update: if activeOwner(uid) && validWord(request.resource.data, id) && request.resource.data == resource.data;
         allow delete: if false;
       }
       match /learningStateV1/{id} {
         allow get: if owner(uid);
         allow list: if owner(uid) && bounded();
-        allow create, update: if owner(uid) && validState(request.resource.data, id);
+        allow create, update: if activeOwner(uid) && validState(request.resource.data, id);
         allow delete: if owner(uid);
       }
       match /migrations/{id} {
         allow get: if owner(uid);
-        allow create, update: if owner(uid) && id == 'personalWordsV1' && validReport(request.resource.data);
+        allow create, update: if activeOwner(uid) && id == 'personalWordsV1' && validReport(request.resource.data);
       }
+      match /cloudRecordsV1/{id} {
+        allow get: if owner(uid);
+        allow list: if owner(uid) && bounded();
+        allow create: if activeOwner(uid) && validCloudRecord(request.resource.data,id);
+        allow update: if activeOwner(uid) && validCloudRecord(request.resource.data,id) &&
+          request.resource.data.writer == resource.data.writer && request.resource.data.kind == resource.data.kind &&
+          request.resource.data.key == resource.data.key && request.resource.data.revision > resource.data.revision;
+        allow delete: if false;
+      }
+    }
+    match /accountDeletionJobsV1/{uid} {
+      allow get: if owner(uid);
+      allow list, write: if false;
     }
     match /Generic/{id} {
       allow get: if request.auth != null;

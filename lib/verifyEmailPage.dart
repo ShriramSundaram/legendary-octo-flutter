@@ -1,159 +1,138 @@
 import 'dart:async';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:germanreminder/signupPage.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'data/email_verification.dart';
+import 'frontPage.dart';
 import 'main.dart';
 
 class VerifyEmailPage extends StatefulWidget {
-  const VerifyEmailPage({Key? key}) : super(key: key);
+  const VerifyEmailPage({super.key, this.controller, this.verifiedBuilder});
+  final EmailVerificationController? controller;
+  final WidgetBuilder? verifiedBuilder;
 
   @override
   State<VerifyEmailPage> createState() => _VerifyEmailPageState();
 }
 
-class _VerifyEmailPageState extends State<VerifyEmailPage> {
-  bool isEmailVerified = false;
-  Timer? timer;
-
-  final user = FirebaseAuth.instance.currentUser;
+class _VerifyEmailPageState extends State<VerifyEmailPage>
+    with WidgetsBindingObserver {
+  late final EmailVerificationController controller;
+  Timer? ticker;
+  bool leaving = false;
+  String? signOutError;
 
   @override
   void initState() {
     super.initState();
-    // Add null check for user
-    if (user != null) {
-      isEmailVerified = user!.emailVerified;
+    controller = widget.controller ?? EmailVerificationController.current();
+    controller.addListener(_changed);
+    WidgetsBinding.instance.addObserver(this);
+    // UI countdown only: this timer makes no Firebase requests.
+    ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && !controller.verified) setState(() {});
+    });
+  }
 
-      if (!isEmailVerified) {
-        SendVerificationEmail();
+  void _changed() {
+    if (controller.verified) ticker?.cancel();
+    if (mounted) setState(() {});
+  }
 
-        timer = Timer.periodic(Duration(seconds: 3), (_) {
-          CheckEmailVerified();
-        });
-      }
-    } else {
-      // Navigate back if user is null
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Navigator.of(context)
-            .pushReplacement(MaterialPageRoute(builder: (_) => SignUpPage()));
-      });
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !leaving) {
+      unawaited(controller.check());
+    }
+  }
+
+  Future<void> _backToSignIn() async {
+    if (leaving || controller.busy) return;
+    setState(() => leaving = true);
+    try {
+      await controller.account.signOut();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const FrontPage()), (_) => false);
+    } catch (_) {
+      if (mounted)
+        setState(() => signOutError = 'Could not sign out. Please retry.');
+    } finally {
+      if (mounted) setState(() => leaving = false);
     }
   }
 
   @override
   void dispose() {
-    timer?.cancel();
-
+    ticker?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    controller.removeListener(_changed);
+    if (widget.controller == null) controller.dispose();
     super.dispose();
   }
 
-  void CheckEmailVerified() async {
-    // Need to reload after new user sign up
-    await FirebaseAuth.instance.currentUser!.reload();
-    setState(() {
-      isEmailVerified = FirebaseAuth.instance.currentUser!.emailVerified;
-    });
-
-    // Cancel the timer once the Email is verified
-    if (isEmailVerified) timer?.cancel();
-  }
-
-  void SendVerificationEmail() async {
-    try {
-      await user!.sendEmailVerification();
-    } on FirebaseAuthException catch (e) {
-      showDialog(
-          context: context,
-          builder: (context) => CupertinoAlertDialog(
-                title: Text('Alert !!!!'),
-                content: Text(e.message.toString()),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text('Close'),
-                  )
-                ],
-              ));
-    }
-  }
-
-  void goToSignUpPage(context) => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => SignUpPage()));
-
   @override
   Widget build(BuildContext context) {
-    var currentWidth = MediaQuery.of(context).size.width;
-    var currentHeight = MediaQuery.of(context).size.width;
-
-    if (isEmailVerified) {
-      return MyHomePage(title: 'German Reminder');
+    if (controller.verified) {
+      return widget.verifiedBuilder?.call(context) ??
+          MyHomePage(title: 'German Reminder');
     }
+    final disabled = leaving || controller.busy;
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Verify Email'),
-        automaticallyImplyLeading: false,
-      ),
-      body: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        SizedBox(
-          height: 50,
-        ),
-        Container(
-            width: currentWidth * 0.9,
-            height: currentHeight * 0.2,
-            padding: EdgeInsets.symmetric(horizontal: currentWidth * 0.1),
-            child: RichText(
-              text: TextSpan(
-                  text:
-                      ' Please Verify the Email Address!! After Successful Email Verification will be automatically SignedIn ',
-                  style: GoogleFonts.anekTamil(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Color.fromARGB(255, 233, 45, 45))),
-            )),
-        Container(
-            width: 320,
-            height: 50,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(16.0),
-            margin: EdgeInsets.symmetric(horizontal: 20.0),
-            decoration: BoxDecoration(
-                color: Colors.blue, borderRadius: BorderRadius.circular(20)),
-            child: MaterialButton(
-                highlightElevation: 2.0,
-                splashColor: Colors.blue,
-                onPressed: () {
-                  SendVerificationEmail();
-                },
-                child: const Text(
-                  "Resend Verification Email",
-                  style: TextStyle(fontSize: 16.0, color: Colors.black),
-                ))),
-        SizedBox(
-          height: 15,
-        ),
-        Container(
-            width: 320,
-            height: 50,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(16.0),
-            margin: EdgeInsets.symmetric(horizontal: 20.0),
-            decoration: BoxDecoration(
-                color: Colors.blue, borderRadius: BorderRadius.circular(20)),
-            child: MaterialButton(
-                highlightElevation: 2.0,
-                splashColor: Colors.blue,
-                onPressed: () {
-                  goToSignUpPage(context);
-                },
-                child: const Text(
-                  "Back",
-                  style: TextStyle(fontSize: 16.0, color: Colors.black),
-                )))
-      ]),
-    );
+        appBar: AppBar(
+            title: const Text('Verify email'),
+            automaticallyImplyLeading: false),
+        body: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Center(
+                child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Icon(Icons.mark_email_unread_outlined,
+                              size: 72),
+                          const SizedBox(height: 24),
+                          Text('One more step',
+                              style: Theme.of(context).textTheme.headlineSmall),
+                          const SizedBox(height: 12),
+                          Text('Verify ${controller.email} to continue.'),
+                          const SizedBox(height: 12),
+                          const Text(
+                              'Request an email below, open the latest verification link in your inbox or spam folder, then return here. If you already have an email, use that link first.'),
+                          if (controller.message != null) ...[
+                            const SizedBox(height: 20),
+                            Semantics(
+                                liveRegion: true,
+                                child: Text(controller.message!)),
+                          ],
+                          const SizedBox(height: 24),
+                          FilledButton.icon(
+                              onPressed: disabled || controller.sendWait > 0
+                                  ? null
+                                  : controller.send,
+                              icon: const Icon(Icons.email_outlined),
+                              label: Text(controller.sending
+                                  ? 'Sending…'
+                                  : controller.sendWait > 0
+                                      ? 'Send again in ${controller.sendWait}s'
+                                      : 'Send verification email')),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                              onPressed: disabled || controller.checkWait > 0
+                                  ? null
+                                  : controller.check,
+                              icon: const Icon(Icons.check_circle_outline),
+                              label: Text(controller.checking
+                                  ? 'Checking…'
+                                  : controller.checkWait > 0
+                                      ? 'Check again in ${controller.checkWait}s'
+                                      : 'I’ve verified my email')),
+                          const SizedBox(height: 12),
+                          TextButton(
+                              onPressed: disabled ? null : _backToSignIn,
+                              child: Text(leaving
+                                  ? 'Signing out…'
+                                  : 'Back to sign in')),
+                          if (signOutError != null) Text(signOutError!),
+                        ])))));
   }
 }

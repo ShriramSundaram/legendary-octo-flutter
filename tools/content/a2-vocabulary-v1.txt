@@ -1,0 +1,60 @@
+Hausschlüssel|noun|der|Hausschlüssel|house key|Home|Mein Hausschlüssel liegt neben der Tür.|My house key is next to the door.
+Briefkasten|noun|der|Briefkästen|letterbox|Home|Im Briefkasten liegt ein Brief für dich.|There is a letter for you in the letterbox.
+Türklingel|noun|die|Türklingeln|doorbell|Home|Die Türklingel funktioniert nicht.|The doorbell does not work.
+Heizung|noun|die|Heizungen|heating; heater|Home|Im Winter machen wir die Heizung an.|We turn on the heating in winter.
+Steckdose|noun|die|Steckdosen|power socket|Home|Neben dem Bett ist eine Steckdose.|There is a power socket next to the bed.
+Waschmittel|noun|das|Waschmittel|laundry detergent|Home|Das Waschmittel steht auf der Waschmaschine.|The laundry detergent is on the washing machine.
+Spülmaschine|noun|die|Spülmaschinen|dishwasher|Home|Die schmutzigen Teller kommen in die Spülmaschine.|The dirty plates go in the dishwasher.
+Staubsauger|noun|der|Staubsauger|vacuum cleaner|Home|Der Staubsauger ist im Schrank.|The vacuum cleaner is in the cupboard.
+Anschluss|noun|der|Anschlüsse|connecting service; connection|Travel|Unser Zug ist spät, und wir verpassen den Anschluss.|Our train is late, and we miss the connection.
+Abfahrt|noun|die|Abfahrten|departure|Travel|Die Abfahrt ist um acht Uhr.|Departure is at eight o'clock.
+Ankunft|noun|die|Ankünfte|arrival|Travel|Die Ankunft in Hamburg ist um zwölf Uhr.|Arrival in Hamburg is at twelve o'clock.
+Rückweg|noun|der|Rückwege|way back|Travel|Auf dem Rückweg kaufen wir Brot.|We buy bread on the way back.
+Fußgängerzone|noun|die|Fußgängerzonen|pedestrian zone|Travel|In der Fußgängerzone dürfen keine Autos fahren.|Cars are not allowed in the pedestrian zone.
+Reisebüro|noun|das|Reisebüros|travel agency|Travel|Wir fragen im Reisebüro nach einem Hotel.|We ask about a hotel at the travel agency.
+Handgepäck|noun|das|kein Plural|hand luggage|Travel|Ich nehme nur Handgepäck mit.|I am taking only hand luggage.
+Wartezimmer|noun|das|Wartezimmer|waiting room|Health|Bitte nehmen Sie im Wartezimmer Platz.|Please take a seat in the waiting room.
+Schmerzmittel|noun|das|Schmerzmittel|painkiller|Health|In der Apotheke frage ich nach einem Schmerzmittel.|I ask for a painkiller at the pharmacy.
+Verband|noun|der|Verbände|bandage|Health|Der Arzt legt einen Verband um meine Hand.|The doctor puts a bandage around my hand.
+Salbe|noun|die|Salben|ointment|Health|Die Salbe ist für meine trockene Haut.|The ointment is for my dry skin.
+Husten|noun|der|kein Plural üblich|cough|Health|Wegen meines Hustens bleibe ich heute zu Hause.|I am staying at home today because of my cough.
+Zahnarzt|noun|der|Zahnärzte|dentist (male)|Health|Ich habe morgen einen Termin beim Zahnarzt.|I have a dentist's appointment tomorrow.
+Sonderangebot|noun|das|Sonderangebote|special offer|Shopping|Diese Woche gibt es Kaffee im Sonderangebot.|Coffee is on special offer this week.
+Pfand|noun|das|kein Plural in dieser Bedeutung|refundable deposit on a bottle or container|Shopping|Für diese Flasche bezahlen wir Pfand.|We pay a refundable deposit for this bottle.
+Wechselgeld|noun|das|kein Plural|change returned after payment|Shopping|Die Verkäuferin gibt mir das Wechselgeld.|The sales assistant gives me my change.
+Kundin|noun|die|Kundinnen|customer (female)|Shopping|Die Kundin sucht eine warme Jacke.|The customer is looking for a warm jacket.
+Öffnungszeit|noun|die|Öffnungszeiten|opening time|Shopping|Die Öffnungszeiten stehen an der Tür.|The opening hours are displayed on the door.
+Geschirr|noun|das|kein Plural in dieser Bedeutung|dishes; crockery|Home|Nach dem Essen spülen wir das Geschirr.|We wash the dishes after eating.
+Überweisung|noun|die|Überweisungen|bank transfer|Money|Ich bezahle die Rechnung per Überweisung.|I pay the bill by bank transfer.
+Bankkarte|noun|die|Bankkarten|bank card|Money|Kann ich mit meiner Bankkarte bezahlen?|Can I pay with my bank card?
+Geldautomat|noun|der|Geldautomaten|cash machine|Money|Neben der Bank steht ein Geldautomat.|There is a cash machine next to the bank.
+Kontonummer|noun|die|Kontonummern|bank account number|Money|Bitte prüfen Sie die Kontonummer.|Please check the bank account number.
+Formular|noun|das|Formulare|form|Work|Bitte füllen Sie dieses Formular aus.|Please fill in this form.
+Kopie|noun|die|Kopien|copy|Work|Ich brauche eine Kopie von diesem Brief.|I need a copy of this letter.
+Schicht|noun|die|Schichten|work shift|Work|Meine Schicht beginnt heute um sechs Uhr.|My shift starts at six o'clock today.
+Feierabend|noun|der|Feierabende|end of the working day|Work|Nach Feierabend gehe ich spazieren.|I go for a walk after work.
+Teilzeit|noun|die|kein Plural|part-time work|Work|Seit Januar arbeite ich in Teilzeit.|I have been working part-time since January.
+Vollzeit|noun|die|kein Plural|full-time work|Work|Mein Bruder arbeitet in Vollzeit.|My brother works full-time.
+Nachbarin|noun|die|Nachbarinnen|neighbour (female)|Relationships|Unsere Nachbarin gießt die Blumen.|Our neighbour waters the flowers.
+Verabredung|noun|die|Verabredungen|arrangement to meet|Relationships|Ich habe heute eine Verabredung mit Freunden.|I am meeting friends today.
+Versprechen|noun|das|Versprechen|promise|Relationships|Er hält sein Versprechen.|He keeps his promise.
+abholen|verb|||pick up; collect|Travel|Ich hole dich um acht Uhr am Bahnhof ab.|I will pick you up at the station at eight o'clock.
+unterschreiben|verb|||sign|Work|Bitte unterschreiben Sie unten auf der Seite.|Please sign at the bottom of the page.
+zurückgeben|verb|||give back; return an item|Shopping|Ich gebe das Buch morgen zurück.|I am returning the book tomorrow.
+anprobieren|verb|||try on clothes|Shopping|Darf ich diese Jacke anprobieren?|May I try on this jacket?
+absagen|verb|||cancel|Planning|Leider muss ich unseren Termin absagen.|Unfortunately, I have to cancel our appointment.
+ausleihen|verb|||borrow; lend|Learning|Ich leihe ein Buch in der Bibliothek aus.|I borrow a book from the library.
+aufräumen|verb|||tidy up|Home|Am Wochenende räume ich mein Zimmer auf.|I tidy my room at the weekend.
+einpacken|verb|||pack; wrap|Travel|Ich packe einen Pullover für die Reise ein.|I pack a jumper for the trip.
+auspacken|verb|||unpack|Travel|Nach der Reise packe ich meinen Koffer aus.|I unpack my suitcase after the trip.
+verpassen|verb|||miss a service or event|Travel|Wir dürfen den letzten Bus nicht verpassen.|We must not miss the last bus.
+sich ausruhen|verb|||rest|Health|Nach der Arbeit ruhe ich mich eine Stunde aus.|I rest for an hour after work.
+sich beschweren|verb|||complain|Shopping|Der Gast beschwert sich über das kalte Essen.|The guest complains about the cold food.
+kostenlos|adjective|||free of charge|Shopping|Der Eintritt ist heute kostenlos.|Admission is free today.
+gebraucht|adjective|||second-hand; used|Shopping|Wir kaufen ein gebrauchtes Fahrrad.|We buy a second-hand bicycle.
+notwendig|adjective|||necessary|Health|Ist ein weiterer Termin notwendig?|Is another appointment necessary?
+dringend|adjective|||urgent|Planning|Ich habe eine dringende Frage.|I have an urgent question.
+ausverkauft|adjective|||sold out|Shopping|Die Karten für Samstag sind ausverkauft.|The tickets for Saturday are sold out.
+geschlossen|adjective|||closed|Shopping|Das Geschäft ist am Sonntag geschlossen.|The shop is closed on Sunday.
+gemütlich|adjective|||cosy; comfortable|Home|Unser kleines Wohnzimmer ist sehr gemütlich.|Our small living room is very cosy.
+bequem|adjective|||comfortable; convenient|Home|Dieser Stuhl ist besonders bequem.|This chair is particularly comfortable.

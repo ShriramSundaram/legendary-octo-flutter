@@ -1,0 +1,8 @@
+<en-US>
+- Clear Home actions for words, grammar, sentence tests and conversations.
+- 60 more A2 words, available offline.
+- 25 steps in each B1-C2 grammar-pattern section and A1-C2 sentence test.
+- Clearer grammar instructions with the intended meaning.
+- Set reminders for chosen words; the word now stands out above the countdown.
+- Helpful My Words instructions and improved saved-session navigation.
+</en-US>

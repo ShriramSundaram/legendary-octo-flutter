@@ -5,6 +5,8 @@ import 'package:hive/hive.dart';
 /// whichever account happens to sign in first after an upgrade.
 class AccountStore {
   static String? activeUid;
+  static Future<void> Function(
+      AccountStore account, String name, dynamic value)? cloudWrite;
   final String uid;
   final Box box;
   AccountStore(this.box, this.uid);
@@ -31,6 +33,9 @@ class AccountStore {
 
   Future<void> put(String name, dynamic value) {
     _check();
-    return box.put(key(name), value);
+    final writer = cloudWrite;
+    return writer == null
+        ? box.put(key(name), value)
+        : writer(this, name, value);
   }
 }

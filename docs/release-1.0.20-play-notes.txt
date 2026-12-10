@@ -1,0 +1,9 @@
+<en-US>
+- New welcome: Bring your German to life, with a simple 3-step guide.
+- Clear Home actions for words, grammar, sentences and conversations.
+- 60 more offline A2 words.
+- 25 steps per B1-C2 grammar-pattern section and A1-C2 sentence test.
+- Clearer grammar instructions and capitalization-friendly answers.
+- Set reminders for chosen words, with a word-focused timer.
+- Helpful My Words guidance and saved-session navigation.
+</en-US>

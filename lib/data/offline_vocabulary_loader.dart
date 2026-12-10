@@ -19,9 +19,10 @@ Future<OfflineVocabulary> _load(bool includeDrafts) async {
     rootBundle.loadString('assets/legacy_vocabulary_v1.json'),
     rootBundle.loadString('assets/mission_vocabulary_v1.json'),
     rootBundle.loadString('assets/advanced_vocabulary_v1.json'),
+    rootBundle.loadString('assets/a2_vocabulary_v1.json'),
   ]);
   return OfflineVocabulary.decode(sources[0], sources[1],
       supplementalSource: sources[2],
-      additionalSources: [sources[3]],
+      additionalSources: [sources[3], sources[4]],
       includeDrafts: includeDrafts);
 }

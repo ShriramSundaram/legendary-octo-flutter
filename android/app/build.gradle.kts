@@ -7,6 +7,7 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 // Isolated, minified release regression check. Never installed over the Play app.
 val reminderReleaseSmoke = providers.gradleProperty("dart-defines").orNull

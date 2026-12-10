@@ -1,0 +1,8 @@
+<en-US>
+- Sign up or log in with Google, alongside email and password.
+- Refreshed signup screen with clearer guidance.
+- See the verb and its meaning clearly during grammar practice.
+- English translations for complete verb forms and comparison tables.
+- Correct spoken instructions for words, grammar, sentence tests and conversations.
+- Activity-specific voice prompts when continuing saved sessions.
+</en-US>

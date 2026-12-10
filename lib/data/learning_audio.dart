@@ -8,6 +8,13 @@ enum LearningCue {
   practiceIntro,
   resumeIntro,
   missionIntro,
+  grammarIntro,
+  grammarResume,
+  sentenceIntro,
+  sentenceResume,
+  testResume,
+  quickResume,
+  missionResume,
   remembered,
   again,
   correct,
@@ -22,14 +29,20 @@ class LearningAudio {
   static const soundsKey = 'learningSoundsV1', voiceKey = 'learningVoiceCuesV1';
   bool sounds = true, spoken = true;
   Future<void>? _loaded;
+  bool _settingsReady = false;
   int _generation = 0;
-  Future<void> load() => _loaded ??= _load();
+  Future<void> load() async {
+    if (_settingsReady) return;
+    await (_loaded ??= _load());
+  }
+
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       sounds = prefs.getBool(soundsKey) ?? true;
       spoken = prefs.getBool(voiceKey) ?? true;
     } catch (_) {/* Audio remains optional when settings are unavailable. */}
+    _settingsReady = true;
   }
 
   Future<void> configure({bool? soundEffects, bool? voiceCues}) async {

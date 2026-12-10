@@ -4,8 +4,13 @@ import 'data/practice_speech.dart';
 
 /// Playback stays on the visible recall card and never reveals its meaning.
 class PronunciationButton extends StatefulWidget {
-  const PronunciationButton({super.key, required this.text, this.speech});
+  const PronunciationButton(
+      {super.key,
+      required this.text,
+      this.speech,
+      this.label = 'Hear pronunciation'});
   final String text;
+  final String label;
   final PracticeSpeech? speech;
   @override
   State<PronunciationButton> createState() => _PronunciationButtonState();
@@ -61,7 +66,7 @@ class _PronunciationButtonState extends State<PronunciationButton>
         OutlinedButton.icon(
             onPressed: playing ? null : play,
             icon: const Icon(Icons.volume_up),
-            label: Text(playing ? 'Playing…' : 'Hear pronunciation')),
+            label: Text(playing ? 'Playing…' : widget.label)),
         if (unavailable)
           const Text(
               'German audio is unavailable. You can still practise using the word on the card.'),

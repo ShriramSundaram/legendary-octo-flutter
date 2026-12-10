@@ -1,5 +1,23 @@
 import 'package:flutter/material.dart';
 
+class MyWordsGuide extends StatelessWidget {
+  const MyWordsGuide({super.key});
+  @override
+  Widget build(BuildContext context) => Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+          color: const Color(0xffeee6fa),
+          borderRadius: BorderRadius.circular(16)),
+      child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.lightbulb_outline, size: 20),
+        SizedBox(width: 10),
+        Expanded(
+            child: Text(
+                'Tap + to save your own German words or phrases. Use the speaker to hear them.')),
+      ]));
+}
+
 class VocabularyEntry {
   final String id, text;
   final bool preview;

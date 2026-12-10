@@ -14,7 +14,7 @@ function check(name, method, target, uid, data, expected, prior) {
   const request = {path:'/databases/(default)/documents/' + target, method,
     auth: uid ? {uid,token:{}} : null};
   if(data) request.resource = {data};
-  cases.push({name, test:{expectation:expected, request,
+  cases.push({name, test:{expectation:expected, request,functionMocks:[{function:'exists',args:[{anyValue:{}}],result:{value:false}}],
     ...(prior ? {resource:{data:prior}} : {})}});
 }
 for(const [who, uid] of [['owner','alice'],['other','bob'],['anonymous',null]]) {

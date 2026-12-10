@@ -1,0 +1,1 @@
+{"functions":[{"source":"functions","codebase":"privacy","ignore":["node_modules","*.test.cjs",".env*","*.log"]}]}

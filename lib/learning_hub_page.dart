@@ -1,3 +1,6 @@
+import 'activity_board.dart';
+import 'learning_area_selector.dart';
+import 'data/learning_activities.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,9 +12,22 @@ import 'mission_page.dart';
 
 class LearningHubPage extends StatefulWidget {
   const LearningHubPage(
-      {super.key, this.loadMissions, this.missionStorage, this.wordsBuilder});
+      {super.key,
+      this.initialArea = LearningArea.words,
+      this.initialLevel,
+      this.focused = false,
+      this.loadMissions,
+      this.missionStorage,
+      this.wordsBuilder,
+      this.activityStorage,
+      this.loadActivities});
   final Future<List<Mission>> Function()? loadMissions;
+  final LearningArea initialArea;
+  final String? initialLevel;
+  final bool focused;
   final MissionStorage? missionStorage;
+  final ActivityStorage? activityStorage;
+  final Future<List<ActivityLesson>> Function()? loadActivities;
   final Widget Function(String level)? wordsBuilder;
   @override
   State<LearningHubPage> createState() => _LearningHubPageState();
@@ -19,11 +35,16 @@ class LearningHubPage extends StatefulWidget {
 
 class _LearningHubPageState extends State<LearningHubPage> {
   String level = 'A1';
-  bool missions = false;
+  LearningArea area = LearningArea.words;
   int wordsRevision = 0;
   @override
   void initState() {
     super.initState();
+    area = widget.initialArea;
+    if (contentLevels.contains(widget.initialLevel)) {
+      level = widget.initialLevel!;
+      return;
+    }
     try {
       final preferred = AccountStore.current().get('CurrentLevel');
       if (contentLevels.contains(preferred)) level = preferred as String;
@@ -34,29 +55,28 @@ class _LearningHubPageState extends State<LearningHubPage> {
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: const Color(0xfffaf8ff),
       appBar: AppBar(
-          title: const Text('Learning library'),
-          automaticallyImplyLeading: false,
+          title: Text(widget.focused
+              ? switch (area) {
+                  LearningArea.words => 'Practise words',
+                  LearningArea.grammar => 'Choose grammar practice',
+                  LearningArea.sentences => 'Choose a sentence test',
+                  LearningArea.missions => 'Choose a conversation',
+                }
+              : 'Learning library'),
+          automaticallyImplyLeading: widget.focused,
           backgroundColor: const Color(0xfffaf8ff)),
       body: Column(children: [
         Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Wrap(spacing: 10, runSpacing: 8, children: [
-                ChoiceChip(
-                    avatar: const Icon(Icons.menu_book_outlined, size: 18),
-                    label: const Text('Words'),
-                    selected: !missions,
-                    onSelected: (_) => setState(() {
-                          missions = false;
-                          wordsRevision++;
+              if (!widget.focused)
+                LearningAreaSelector(
+                    selected: area,
+                    onChanged: (value) => setState(() {
+                          area = value;
+                          if (value == LearningArea.words) wordsRevision++;
                         })),
-                ChoiceChip(
-                    avatar: const Icon(Icons.map_outlined, size: 18),
-                    label: const Text('Missions'),
-                    selected: missions,
-                    onSelected: (_) => setState(() => missions = true)),
-              ]),
               const SizedBox(height: 8),
               Wrap(
                   spacing: 6,
@@ -69,16 +89,25 @@ class _LearningHubPageState extends State<LearningHubPage> {
                       .toList()),
             ])),
         Expanded(
-            child: missions
-                ? MissionBoard(
-                    level: level,
-                    storage: widget.missionStorage,
-                    load: widget.loadMissions)
-                : widget.wordsBuilder?.call(level) ??
-                    ContentLibraryPage(
-                        key: ValueKey('words:$level:$wordsRevision'),
-                        embedded: true,
-                        initialLevel: level)),
+            child:
+                area == LearningArea.grammar || area == LearningArea.sentences
+                    ? ActivityBoard(
+                        area: area == LearningArea.grammar
+                            ? ActivityArea.grammar
+                            : ActivityArea.sentences,
+                        level: level,
+                        storage: widget.activityStorage,
+                        load: widget.loadActivities)
+                    : area == LearningArea.missions
+                        ? MissionBoard(
+                            level: level,
+                            storage: widget.missionStorage,
+                            load: widget.loadMissions)
+                        : widget.wordsBuilder?.call(level) ??
+                            ContentLibraryPage(
+                                key: ValueKey('words:$level:$wordsRevision'),
+                                embedded: true,
+                                initialLevel: level)),
       ]));
 }
 
@@ -135,13 +164,14 @@ class _MissionBoardState extends State<MissionBoard> {
         final missions =
             latest.values.where((m) => m.level == widget.level).toList();
         return ListView(padding: const EdgeInsets.all(20), children: [
-          Text('Use German in real life',
+          Text('Test your real-life German',
               style: Theme.of(context)
                   .textTheme
                   .headlineSmall
                   ?.copyWith(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text('A short conversation. A useful new skill.'),
+          const Text(
+              'Read or listen to each situation, choose the best reply, then check your answer.'),
           const SizedBox(height: 20),
           if (missions.isEmpty)
             Text(

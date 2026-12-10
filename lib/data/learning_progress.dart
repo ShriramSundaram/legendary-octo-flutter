@@ -28,15 +28,20 @@ class PracticeDay {
 
 /// Account-local aggregates. Credit day is fixed at answer time, never
 /// recomputed after travel. Stored with the review cursor in one atomic write.
-/// M06 will own cross-device synchronization; these are not cloud totals.
+/// Stable answer events let M06 merge daily progress without double credit.
 class LearningProgress {
   final int goal;
   final Map<String, PracticeDay> days;
   final List<String> credited;
+  final Map<String, Map<String, dynamic>> events;
   LearningProgress(
-      {this.goal = 10, Map<String, PracticeDay>? days, List<String>? credited})
+      {this.goal = 10,
+      Map<String, PracticeDay>? days,
+      List<String>? credited,
+      Map<String, Map<String, dynamic>>? events})
       : days = Map.unmodifiable(days ?? {}),
-        credited = List.unmodifiable(credited ?? []);
+        credited = List.unmodifiable(credited ?? []),
+        events = Map.unmodifiable(events ?? {});
   factory LearningProgress.fromMap(Map? value) {
     if (value == null) return LearningProgress();
     if (value['schemaVersion'] != 1 ||
@@ -62,14 +67,27 @@ class LearningProgress {
         credited.any((id) => id.isEmpty || id.length > 100)) {
       throw const FormatException('Invalid review credit');
     }
+    final events = <String, Map<String, dynamic>>{};
+    for (final entry in (value['events'] as Map? ?? {}).entries) {
+      if (entry.value is! Map ||
+          entry.value['day'] is! String ||
+          entry.value['remembered'] is! bool ||
+          entry.value['sessionComplete'] is! bool) {
+        throw const FormatException('Invalid review event');
+      }
+      events[entry.key as String] = Map<String, dynamic>.from(entry.value);
+    }
+    if (events.length > 20000)
+      throw const FormatException('Review event capacity reached');
     return LearningProgress(
-        goal: value['goal'], days: days, credited: credited);
+        goal: value['goal'], days: days, credited: credited, events: events);
   }
   PracticeDay on(DateTime local) =>
       days[learningDay(local)] ?? const PracticeDay();
   LearningProgress withGoal(int value) {
     if (value < 1 || value > 100) throw ArgumentError('Invalid daily goal');
-    return LearningProgress(goal: value, days: days, credited: credited);
+    return LearningProgress(
+        goal: value, days: days, credited: credited, events: events);
   }
 
   LearningProgress record(
@@ -77,7 +95,10 @@ class LearningProgress {
       required DateTime local,
       required bool remembered,
       required bool sessionComplete}) {
-    if (credited.contains(id)) return this;
+    if (credited.contains(id) || events.containsKey(id)) return this;
+    if (events.length >= 20000)
+      throw StateError(
+          'Review event capacity reached; existing history preserved');
     final day = learningDay(local), previous = on(local);
     final next = Map<String, PracticeDay>.from(days)..remove(day);
     next[day] = PracticeDay(
@@ -89,6 +110,14 @@ class LearningProgress {
     return LearningProgress(
         goal: goal,
         days: next,
+        events: {
+          ...events,
+          id: {
+            'day': day,
+            'remembered': remembered,
+            'sessionComplete': sessionComplete
+          }
+        },
         credited: ids.skip(max(0, ids.length - 5000)).toList());
   }
 
@@ -98,7 +127,8 @@ class LearningProgress {
         'days': {
           for (final entry in days.entries) entry.key: entry.value.toMap()
         },
-        'credited': credited
+        'credited': credited,
+        'events': events
       };
 }
 

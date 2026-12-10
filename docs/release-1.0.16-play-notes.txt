@@ -1,0 +1,6 @@
+<en-US>
+- Clearer mission instructions, correct/incorrect marks and corrected replies in conversation history.
+- Improved login layout for smaller screens and the on-screen keyboard.
+- Reminder word, play and voice controls together in one card.
+- Better signup validation and clearer verification/password-reset feedback, with protection against repeated email requests.
+</en-US>

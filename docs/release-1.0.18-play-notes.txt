@@ -1,0 +1,7 @@
+<en-US>
+- Learn 120 German verbs across A1-C2 with conjugation tables and pronunciation.
+- Practise verb forms and test sentence formation.
+- Resume saved learning sessions with account-based cloud recovery. Wait for Synced before changing devices.
+- Separate goals for words, grammar, sentences and conversations.
+- Privacy controls and account-deletion requests in Profile.
+</en-US>

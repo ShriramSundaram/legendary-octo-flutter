@@ -39,8 +39,8 @@ void main() {
       () async {
     final preview = await loadLearningCatalog(includeDrafts: true);
     final published = await loadLearningCatalog();
-    expect(preview.words.length, 549);
-    expect(published.words.length, 549);
+    expect(preview.words.length, 609);
+    expect(published.words.length, 609);
     final ids = pack.words.map((w) => w.item.id).toSet();
     expect(preview.words.where((w) => ids.contains(w.item.id)).length, 160);
     expect(published.words.where((w) => ids.contains(w.item.id)).length, 160);
@@ -50,14 +50,14 @@ void main() {
   test('cold offline preview includes every new word without Firebase',
       () async {
     final offline = await loadOfflineVocabulary(includeDrafts: true);
-    expect(offline.words.length, 1608);
+    expect(offline.words.length, 1668);
     for (final entry in {'B1': 390, 'B2': 303, 'C1': 152, 'C2': 75}.entries) {
       expect(offline.atLevel(entry.key).length, entry.value);
     }
     final ids = offline.words.map((w) => w.id).toSet();
     expect(pack.words.every((w) => ids.contains(w.item.id)), true);
     final public = await loadOfflineVocabulary();
-    expect(public.words.length, 1608);
+    expect(public.words.length, 1668);
   });
   test(
       'new vocabulary uses existing recall checkpoint and resumes by stable ID',

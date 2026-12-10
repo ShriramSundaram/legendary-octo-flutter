@@ -46,11 +46,18 @@ class LearningFeedback(private val context: Context) {
         } else stop()
         if (sounds) playChime(event)
         val text = when (event) {
-            "testIntro" -> "Let's start your vocabulary test."
-            "quickIntro" -> "Let's try a quick vocabulary check."
+            "testIntro" -> "Let's start your vocabulary test. Choose the correct meaning or listen and choose the word."
+            "testResume" -> "Let's continue your saved vocabulary test."
+            "quickIntro" -> "Let's try a quick vocabulary check. Choose the correct meaning for each word."
+            "quickResume" -> "Let's continue your saved vocabulary check."
             "practiceIntro" -> "Let's practise vocabulary. Reveal the meaning, then choose how it went."
             "resumeIntro" -> "Let's continue your saved vocabulary practice."
-            "missionIntro" -> "Let's practise a real life conversation."
+            "grammarIntro" -> "Let's practise German grammar. Fill in the gap, then check your answer."
+            "grammarResume" -> "Let's continue your saved grammar practice. Fill in the gap, then check your answer."
+            "sentenceIntro" -> "Let's test your sentence building. Put the words in the right order, then check your sentence."
+            "sentenceResume" -> "Let's continue your saved sentence test. Put the words in the right order."
+            "missionIntro" -> "Let's test your German in a real life conversation. Read or listen, choose your reply, then check your response."
+            "missionResume" -> "Let's continue your saved conversation test. Read or listen, then choose your reply."
             else -> null
         }
         if (!spoken || text == null) return
