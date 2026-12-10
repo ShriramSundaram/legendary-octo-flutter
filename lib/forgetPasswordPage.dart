@@ -1,246 +1,96 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
-
-import 'frontPage.dart';
+import 'data/password_reset.dart';
 
 class ForgetPasswordPage extends StatefulWidget {
-  const ForgetPasswordPage({Key? key}) : super(key: key);
-
+  const ForgetPasswordPage({super.key, this.controller});
+  final PasswordResetController? controller;
   @override
   State<ForgetPasswordPage> createState() => _ForgetPasswordPageState();
 }
 
 class _ForgetPasswordPageState extends State<ForgetPasswordPage> {
   final emailAddress = TextEditingController();
+  late final PasswordResetController controller;
+  Timer? ticker;
+  @override
+  void initState() {
+    super.initState();
+    controller = widget.controller ?? PasswordResetController.current();
+    controller.addListener(_changed);
+    ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {}); // Countdown only; never sends a request.
+    });
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
+    ticker?.cancel();
+    controller.removeListener(_changed);
+    if (widget.controller == null) controller.dispose();
     emailAddress.dispose();
     super.dispose();
   }
 
-  void Resetpassword() async {
-    try {
-      await FirebaseAuth.instance
-          .sendPasswordResetEmail(email: emailAddress.text.trim());
-      showDialog(
-          context: context,
-          builder: (context) => CupertinoAlertDialog(
-                title: Text('Alert !!!!'),
-                content: Text(
-                    " Reset Password Link Sent to your mail !! Click EMail link to reset password "),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      goToFrontPage(context);
-                      // ignore: todo
-                      // ClearUp the TextField(); TODO
-                    },
-                    child: Text('Close'),
-                  )
-                ],
-              ));
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-
-      String errorMessage;
-      switch (e.code) {
-        case 'invalid-email':
-          errorMessage = 'The email address is not valid.';
-          break;
-        case 'missing-email':
-          errorMessage = 'Please provide an email address.';
-          break;
-        case 'user-not-found':
-          errorMessage = 'No user found with this email address.';
-          break;
-        case 'invalid-continue-uri':
-          errorMessage = 'The continue URL provided is invalid.';
-          break;
-        case 'unauthorized-continue-uri':
-          errorMessage = 'The continue URL domain is not authorized.';
-          break;
-        default:
-          errorMessage = e.message ?? 'An unknown error occurred.';
-      }
-
-      showDialog(
-          context: context,
-          builder: (context) => CupertinoAlertDialog(
-                title: Text('Alert !!!!'),
-                content: Text(errorMessage),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text('Close'),
-                  )
-                ],
-              ));
-    } catch (e) {
-      if (mounted) {
-        showDialog(
-            context: context,
-            builder: (context) => CupertinoAlertDialog(
-                  title: Text('Alert !!!!'),
-                  content: Text(e.toString()),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        // SettingUpUserDatabase();
-                      },
-                      child: Text('Close'),
-                    )
-                  ],
-                ));
-      }
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Forgot Password', textDirection: TextDirection.ltr),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-              icon: Icon(Icons.arrow_back),
-              onPressed: () => {goToFrontPage(context)})
-        ],
-      ),
+  Widget build(BuildContext context) => Scaffold(
+      appBar: AppBar(title: const Text('Forgot password')),
       body: SingleChildScrollView(
-        child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(
-                height: 90,
-              ),
-              Row(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 50),
-                    child: RichText(
-                        text: TextSpan(
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 18,
-                                letterSpacing: 1.5,
-                                fontFamily: "OpenSans"),
-                            children: <TextSpan>[
-                          TextSpan(
-                              text: 'Forgot Password ?',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 25)),
-                        ])),
-                  ),
-                ],
-              ),
-              SizedBox(
-                height: 20,
-              ),
-              Container(
-                width: 320,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.all(16.0),
-                margin: EdgeInsets.only(right: 55.0),
-                child: Text(
-                  "Enter your registered Email Id to reset password ",
-                  style: const TextStyle(
-                      fontFamily: "OpenSans",
-                      fontSize: 18.0,
-                      letterSpacing: 1.5,
-                      color: Colors.black,
-                      fontWeight: FontWeight.normal),
-                ),
-              ),
-              Container(
-                width: 320,
-                alignment: Alignment.center,
-                margin: EdgeInsets.only(right: 35.0),
-                decoration: const BoxDecoration(shape: BoxShape.circle),
-                child: TextField(
-                  contextMenuBuilder: (context, editableTextState) {
-                    return AdaptiveTextSelectionToolbar.editableText(
-                      editableTextState: editableTextState,
-                    );
-                  },
-                  decoration: const InputDecoration(
-                      hintText: " Email ",
-                      fillColor: Colors.deepOrange,
-                      border: const OutlineInputBorder(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(30)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(
-                              color: Color.fromARGB(255, 159, 125, 251))),
-                      prefixIcon: Icon(Icons.email_rounded)),
-                  controller: emailAddress,
-                  cursorRadius: const Radius.circular(20.0),
-                  style: const TextStyle(
-                      fontFamily: "OpenSans",
-                      fontSize: 20.0,
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold),
-                  scrollController: ScrollController(keepScrollOffset: mounted),
-                ),
-              ),
-              SizedBox(
-                height: 30,
-              ),
-              Container(
-                width: 320,
-                alignment: Alignment.center,
-                margin: EdgeInsets.only(right: 25.0),
-                decoration: const BoxDecoration(
-                    color: Color.fromARGB(255, 159, 125, 251)),
-                child: MaterialButton(
-                  onPressed: () {
-                    if (emailAddress.text.trim().isNotEmpty) {
-                      Resetpassword();
-                    } else {
-                      showDialog(
-                          context: context,
-                          builder: (context) => CupertinoAlertDialog(
-                                title: Text('Alert !!!!'),
-                                content: Text(' Email Field is Empty!!'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.pop(context);
-                                      // SettingUpUserDatabase();
-                                    },
-                                    child: Text('Close'),
-                                  )
-                                ],
-                              ));
-                    }
-                  },
-                  minWidth: 320,
-                  height: 50,
-                  child: Text(
-                    " Send Email ",
-                    style: const TextStyle(
-                        fontFamily: "OpenSans",
-                        fontSize: 20.0,
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-              SizedBox(
-                height: 85,
-              ),
-            ]),
-      ),
-    );
-  }
-
-  void goToFrontPage(context) => Navigator.of(context)
-      .pushReplacement(MaterialPageRoute(builder: (_) => FrontPage()));
+          padding: const EdgeInsets.all(24),
+          child: Center(
+              child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Icon(Icons.mark_email_read_outlined, size: 64),
+                        const SizedBox(height: 24),
+                        Text('Reset your password',
+                            style: Theme.of(context).textTheme.headlineSmall),
+                        const SizedBox(height: 12),
+                        const Text(
+                            'Enter the same email address you used to sign up.'),
+                        const SizedBox(height: 20),
+                        TextField(
+                            controller: emailAddress,
+                            keyboardType: TextInputType.emailAddress,
+                            autofillHints: const [AutofillHints.email],
+                            autocorrect: false,
+                            enabled: !controller.busy,
+                            decoration: const InputDecoration(
+                                labelText: 'Email address',
+                                border: OutlineInputBorder())),
+                        const SizedBox(height: 20),
+                        FilledButton.icon(
+                            onPressed: controller.busy || controller.wait > 0
+                                ? null
+                                : () => controller.request(emailAddress.text),
+                            icon: const Icon(Icons.email_outlined),
+                            label: Text(controller.busy
+                                ? 'Requesting…'
+                                : controller.wait > 0
+                                    ? 'Request again in ${controller.wait}s'
+                                    : 'Request reset email')),
+                        if (controller.message != null) ...[
+                          const SizedBox(height: 20),
+                          Semantics(
+                              liveRegion: true,
+                              child: Text(controller.message!)),
+                        ],
+                        const SizedBox(height: 20),
+                        const Text(
+                            'No email? Check Spam/Junk, blocked senders and mailbox storage. '
+                            'Search for germanreminderapp and allow the sender if it was filtered. '
+                            'Use the most recent reset link.'),
+                        const SizedBox(height: 12),
+                        TextButton(
+                            onPressed: controller.busy
+                                ? null
+                                : () => Navigator.maybePop(context),
+                            child: const Text('Back to sign in')),
+                      ])))));
 }

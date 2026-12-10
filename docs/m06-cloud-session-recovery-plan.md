@@ -43,4 +43,4 @@ Only server-confirmed data is recoverable from the cloud. Work performed offline
 
 ## Status
 
-Requirement/plan updated; cloud implementation and deployment have not been performed in this planning update. M06, M07 and M11 remain open. Existing production artifacts are unchanged.
+Core recovery implemented for wireless acceptance on 29 November 2026. Owner-only Firestore rules are deployed to `germanreminderapp`; live disposable-account checks passed, including recovery, isolation, pagination and deletion locking. See [implementation and remaining checks](m06-m08-implementation.md). M06 remains open for cost optimization, retention/compaction, first-run offline entry and physical recovery acceptance; M07 also awaits recovery acceptance. M08's paid deletion backend remains deliberately undeployed. Existing production artifacts are unchanged.

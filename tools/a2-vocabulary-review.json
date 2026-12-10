@@ -1,0 +1,7 @@
+{
+  "source": "tools/content/a2-vocabulary-v1.txt",
+  "sourceSha256": "56fe1a2422f177794fddcdeffd4a5b196f362ac7486b93f868a8a9367cf04364",
+  "reviewer": "AI-assisted project editorial review",
+  "reviewedAt": "2026-12-01T00:00:00Z",
+  "scope": "60 original entries: German spelling, noun gender and plural, English meaning, bilingual example, duplicate exclusion and practical A2 placement. Requested by the owner; no independent human or CEFR certification is claimed."
+}

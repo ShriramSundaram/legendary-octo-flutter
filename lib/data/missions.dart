@@ -3,6 +3,7 @@ import 'dart:async';
 import 'content_catalog.dart';
 import 'learning_progress.dart';
 import 'account_store.dart';
+import 'privacy_runtime.dart';
 
 class MissionStep {
   final String id, speaker, prompt, translation, explanation;
@@ -324,6 +325,7 @@ class MissionController {
         'answers': <String, dynamic>{},
         'startedAt': DateTime.now().toUtc().toIso8601String()
       });
+      PrivacyRuntime.event('mission_start', kind: 'mission');
       return true;
     } finally {
       busy = false;
@@ -372,8 +374,13 @@ class MissionController {
         'position': position + 1,
         'feedback': false,
         if (position + 1 == mission.steps.length)
-          'completedAt': DateTime.now().toUtc().toIso8601String()
+          'completedAt': DateTime.now().toUtc().toIso8601String(),
+        if (position + 1 == mission.steps.length)
+          'completedDay': learningDay(DateTime.now())
       });
+      if (complete)
+        PrivacyRuntime.event('mission_complete',
+            kind: 'mission', count: mission.steps.length);
       return true;
     } finally {
       busy = false;

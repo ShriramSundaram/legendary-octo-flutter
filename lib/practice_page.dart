@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'learning_session_navigation.dart';
 import 'data/learning_audio.dart';
 import 'package:flutter/material.dart';
 import 'data/account_store.dart';
@@ -6,6 +7,8 @@ import 'data/practice_session.dart';
 import 'data/practice_speech.dart';
 import 'data/practice_history.dart';
 import 'data/test_report.dart';
+import 'data/learning_progress.dart';
+import 'data/privacy_runtime.dart';
 import 'review_session_page.dart';
 import 'practice_results.dart';
 
@@ -18,6 +21,7 @@ class PracticePage extends StatefulWidget {
       this.limit,
       this.speech,
       this.quickCheck = false,
+      this.resumeId,
       this.saveResult});
   final List<PracticeCard> cards;
   final String level;
@@ -25,6 +29,7 @@ class PracticePage extends StatefulWidget {
   final Duration? limit;
   final PracticeSpeech? speech;
   final bool quickCheck;
+  final String? resumeId;
   final Future<void> Function(Map<String, dynamic>)? saveResult;
   @override
   State<PracticePage> createState() => _PracticePageState();
@@ -33,6 +38,7 @@ class PracticePage extends StatefulWidget {
 class _PracticePageState extends State<PracticePage>
     with WidgetsBindingObserver {
   late PracticeSession session;
+  final _scroll = ScrollController();
   late PracticeSpeech speech;
   Timer? ticker;
   AccountStore? account;
@@ -44,6 +50,8 @@ class _PracticePageState extends State<PracticePage>
   Map<String, dynamic>? summary;
   final Set<String> textAlternatives = {};
   final Set<String> heard = {};
+  bool checkpointing = false, restoreBlocked = false;
+  DateTime? completedAt;
 
   @override
   void initState() {
@@ -54,34 +62,127 @@ class _PracticePageState extends State<PracticePage>
       account = AccountStore.current();
     } catch (_) {/* No signed-in storage. */}
     _reset();
-    if (widget.cards.isNotEmpty)
-      unawaited(LearningAudio.instance.play(
-          widget.quickCheck ? LearningCue.quickIntro : LearningCue.testIntro));
+    if (widget.cards.isNotEmpty && !restoreBlocked && !session.complete)
+      unawaited(LearningAudio.instance.play(widget.quickCheck
+          ? (session.started ? LearningCue.quickResume : LearningCue.quickIntro)
+          : (session.started
+              ? LearningCue.testResume
+              : LearningCue.testIntro)));
     ticker = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (widget.limit == null ||
           !session.started ||
           session.complete ||
           session.feedback) return;
-      setState(session.checkTime);
-      _finish();
+      if (session.remaining == Duration.zero) {
+        unawaited(_change(session.checkTime));
+      } else if (mounted) {
+        setState(() {});
+      }
     });
   }
 
-  void _reset() {
+  void _reset({bool fresh = false}) {
     generation++;
     session = PracticeSession(widget.cards, limit: widget.limit);
     startedAt = DateTime.now().toUtc();
-    sessionId = '${startedAt.microsecondsSinceEpoch}';
+    sessionId = newReviewSessionId();
+    completedAt = null;
     summary = null;
     textAlternatives.clear();
     heard.clear();
     fallback = playing = saving = saved = false;
     saveError = null;
+    restoreBlocked = false;
+    try {
+      final checkpoints = account?.get('testCheckpointsV1',
+              defaultValue: const <String, dynamic>{}) as Map? ??
+          {};
+      final history =
+          account?.get('practiceSessionsV1', defaultValue: const []) as List? ??
+              [];
+      final candidates = (fresh ? const <dynamic>[] : checkpoints.values)
+          .where((v) =>
+              v is Map &&
+              (widget.resumeId == null || v['id'] == widget.resumeId) &&
+              v['kind'] ==
+                  (widget.quickCheck ? 'quickVocabularyCheck' : 'topicTest') &&
+              v['level'] == widget.level &&
+              v['topic'] == widget.topic &&
+              (v['complete'] != true ||
+                  !history.any((r) => r['id'] == v['id'])))
+          .cast<Map>()
+          .toList()
+        ..sort((a, b) => ('${a['updatedAt']}').compareTo('${b['updatedAt']}'));
+      if (candidates.isNotEmpty) {
+        final value = candidates.last;
+        session.dispose();
+        session = PracticeSession.fromMap(value);
+        sessionId = value['id'] as String;
+        startedAt = DateTime.parse(value['startedAt']);
+        completedAt = DateTime.tryParse('${value['completedAt']}');
+        textAlternatives.addAll(
+            List<String>.from(value['textAlternatives'] as List? ?? []));
+        heard.addAll(List<String>.from(value['heard'] as List? ?? []));
+        if (session.complete)
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _finish();
+          });
+      }
+    } catch (_) {
+      restoreBlocked = true;
+      saveError =
+          'Could not restore this test. Your saved checkpoint has not been reset.';
+    }
+    if (!restoreBlocked && !session.complete)
+      PrivacyRuntime.event('test_start',
+          kind: widget.quickCheck ? 'quickVocabularyCheck' : 'topicTest');
   }
 
-  void _change(VoidCallback action) {
+  Future<void> _checkpoint() async {
+    final store = account;
+    if (store == null) return;
+    final checkpoints = Map<String, dynamic>.from(
+        store.get('testCheckpointsV1', defaultValue: const <String, dynamic>{})
+            as Map);
+    checkpoints[sessionId] = {
+      ...session.toMap(),
+      'id': sessionId,
+      'kind': widget.quickCheck ? 'quickVocabularyCheck' : 'topicTest',
+      'level': widget.level,
+      'topic': widget.topic,
+      'startedAt': startedAt.toIso8601String(),
+      'completedAt': completedAt?.toIso8601String(),
+      'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      'textAlternatives': textAlternatives.toList(),
+      'heard': heard.toList()
+    };
+    if (checkpoints.length > 1000)
+      throw StateError('Test history capacity reached');
+    await store.put('testCheckpointsV1', checkpoints);
+    store.get('testCheckpointsV1');
+  }
+
+  Future<void> _change(VoidCallback action) async {
+    if (checkpointing || restoreBlocked) return;
+    final previous = session.toMap();
     final wasFeedback = session.feedback;
-    setState(action);
+    setState(() => checkpointing = true);
+    try {
+      action();
+      if (session.complete) completedAt ??= DateTime.now().toUtc();
+      await _checkpoint();
+      if (!mounted) return;
+      setState(() => saveError = null);
+    } catch (_) {
+      session.dispose();
+      session = PracticeSession.fromMap(previous);
+      if (mounted)
+        setState(() => saveError =
+            'Could not save this answer. Your saved place is unchanged. Please retry.');
+      return;
+    } finally {
+      if (mounted) setState(() => checkpointing = false);
+    }
     if (!wasFeedback &&
         session.feedback &&
         !session.complete &&
@@ -96,6 +197,9 @@ class _PracticePageState extends State<PracticePage>
 
   void _finish() {
     if (!session.complete || summary != null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
+    });
     unawaited(LearningAudio.instance.play(LearningCue.complete));
     generation++;
     unawaited(speech.stop());
@@ -111,7 +215,7 @@ class _PracticePageState extends State<PracticePage>
           .toList(),
       'topic': widget.topic,
       'startedAt': startedAt.toIso8601String(),
-      'completedAt': DateTime.now().toUtc().toIso8601String(),
+      'completedAt': (completedAt ?? DateTime.now().toUtc()).toIso8601String(),
       'correct': session.correct,
       'wrong': session.wrong,
       'unanswered': session.unanswered,
@@ -119,7 +223,7 @@ class _PracticePageState extends State<PracticePage>
       'again': session.again,
       'unrated': session.unrated,
       'timedOut': session.timedOut,
-      'activeMilliseconds': session.clock.elapsedMilliseconds,
+      'activeMilliseconds': session.elapsed.inMilliseconds,
       'outcomes': session.outcomes,
       'textAlternativeActivities': textAlternatives.toList(),
     };
@@ -141,6 +245,9 @@ class _PracticePageState extends State<PracticePage>
         await PracticeHistory(store).save(summary!);
       }
       if (mounted) setState(() => saved = true);
+      PrivacyRuntime.event('test_complete',
+          kind: widget.quickCheck ? 'quickVocabularyCheck' : 'topicTest',
+          count: session.correct);
     } catch (_) {
       if (mounted)
         setState(
@@ -189,6 +296,19 @@ class _PracticePageState extends State<PracticePage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (session.started && !session.complete && !session.feedback)
+        session.clock.start();
+    } else {
+      session.clock.stop();
+      if (session.started && !checkpointing && !restoreBlocked) {
+        unawaited(_checkpoint().catchError((Object _) {
+          if (mounted)
+            setState(() => saveError =
+                'The last pause could not be saved. Please retry before leaving.');
+        }));
+      }
+    }
     if (state != AppLifecycleState.resumed) {
       generation++;
       playing = false;
@@ -200,6 +320,7 @@ class _PracticePageState extends State<PracticePage>
 
   @override
   void dispose() {
+    _scroll.dispose();
     unawaited(LearningAudio.instance.stop());
     generation++;
     ticker?.cancel();
@@ -213,7 +334,14 @@ class _PracticePageState extends State<PracticePage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final children = <Widget>[];
-    if (session.complete) {
+    if (restoreBlocked) {
+      children.addAll([
+        Text(saveError!),
+        TextButton(
+            onPressed: () => setState(_reset),
+            child: const Text('Retry saved test'))
+      ]);
+    } else if (session.complete) {
       children.add(PracticeResults(
         key: ValueKey(sessionId),
         session: session,
@@ -226,12 +354,12 @@ class _PracticePageState extends State<PracticePage>
         saveError: saveError,
         onRetrySave: () => unawaited(_save()),
         onRetake: () {
-          setState(_reset);
+          setState(() => _reset(fresh: true));
           unawaited(LearningAudio.instance.play(widget.quickCheck
               ? LearningCue.quickIntro
               : LearningCue.testIntro));
         },
-        onDone: () => Navigator.pop(context),
+        onDone: () => LearningSessionNavigation.finish(context),
         onPractice: () {
           final suggestedLevel = widget.quickCheck
               ? TestReport(session).suggestedLevel ?? 'B2'
@@ -256,6 +384,7 @@ class _PracticePageState extends State<PracticePage>
             ? '3 sampled questions per level • A1–B2'
             : 'Selected level: ${widget.level}'),
         Text('${widget.cards.length} activities'),
+        const Text('TEST · Answer the questions, then review your result.'),
         Text(modes
             .map((m) => m == PracticeMode.recognition
                 ? 'Meaning recognition'
@@ -265,8 +394,11 @@ class _PracticePageState extends State<PracticePage>
             .join(' • ')),
         const Text(
             'Check what you know. Read the answer explanation before continuing. Use Start practice to learn and recall words.'),
+        const Text(
+            'Finish the questions to see your summary. You can leave midway and continue from Saved sessions.'),
         if (widget.limit != null)
-          const Text('The timer pauses while you read feedback.'),
+          const Text(
+              'The timer pauses while you read feedback or leave the app. Saved tests resume with their remaining time.'),
         FilledButton(
             onPressed: widget.cards.isEmpty
                 ? null
@@ -373,23 +505,33 @@ class _PracticePageState extends State<PracticePage>
         ],
       ]);
     }
-    return Scaffold(
-        backgroundColor: session.complete
-            ? Color.alphaBlend(theme.colorScheme.primary.withAlpha(8),
-                theme.colorScheme.surface)
-            : null,
-        appBar: AppBar(
-            title: Text(
-                widget.quickCheck ? 'Quick vocabulary check' : 'Topic test')),
-        body: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Center(
-                child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: children
-                            .expand((w) => [w, const SizedBox(height: 16)])
-                            .toList())))));
+    if (saveError != null && !session.complete && !restoreBlocked)
+      children.insert(0,
+          Text(saveError!, style: TextStyle(color: theme.colorScheme.error)));
+    return PopScope(
+        canPop: !checkpointing,
+        child: Scaffold(
+            backgroundColor: session.complete
+                ? Color.alphaBlend(theme.colorScheme.primary.withAlpha(8),
+                    theme.colorScheme.surface)
+                : null,
+            appBar: AppBar(
+                title: Text(widget.quickCheck
+                    ? 'Quick vocabulary check'
+                    : 'Topic test')),
+            body: AbsorbPointer(
+                absorbing: checkpointing,
+                child: SingleChildScrollView(
+                    controller: _scroll,
+                    padding: const EdgeInsets.all(24),
+                    child: Center(
+                        child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 640),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: children
+                                    .expand(
+                                        (w) => [w, const SizedBox(height: 16)])
+                                    .toList())))))));
   }
 }

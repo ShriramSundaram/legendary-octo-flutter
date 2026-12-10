@@ -12,9 +12,13 @@ class ReminderPanel extends StatefulWidget {
       required this.level,
       this.itemId,
       this.word,
+      this.onSpeak,
+      this.onNextWord,
       this.controller});
   final String level;
   final String? itemId, word;
+  final ValueChanged<String>? onSpeak;
+  final VoidCallback? onNextWord;
   final ReminderController? controller;
   @override
   State<ReminderPanel> createState() => _ReminderPanelState();
@@ -45,6 +49,10 @@ class _ReminderPanelState extends State<ReminderPanel>
       final value = widget.controller ?? await ReminderRuntime.current();
       if (!mounted) return;
       final settings = value.settings;
+      if (!identical(controller, value)) {
+        controller?.removeListener(_reminderChanged);
+        value.addListener(_reminderChanged);
+      }
       setState(() {
         controller = value;
         failed = false;
@@ -79,6 +87,8 @@ class _ReminderPanelState extends State<ReminderPanel>
     }
   }
 
+  void _reminderChanged() => unawaited(_resolveWord());
+
   Future<void> _act(Future<void> Function() action) async {
     try {
       await action();
@@ -99,6 +109,7 @@ class _ReminderPanelState extends State<ReminderPanel>
 
   @override
   void dispose() {
+    controller?.removeListener(_reminderChanged);
     ticker?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -122,6 +133,17 @@ class _ReminderPanelState extends State<ReminderPanel>
         animation: c,
         builder: (context, _) {
           final s = c.settings;
+          final currentWord = s.hasTimer ? savedWord : (widget.word ?? '');
+          final separator = currentWord.indexOf(' - ');
+          final german = currentWord.isEmpty
+              ? (s.hasTimer
+                  ? 'Loading your word…'
+                  : 'Choose a word to remember')
+              : separator < 0
+                  ? currentWord
+                  : currentWord.substring(0, separator);
+          final meaning =
+              separator < 0 ? '' : currentWord.substring(separator + 3);
           final remaining = s.hasTimer ? s.remaining(c.clock()) : duration;
           final seconds = (remaining.inMilliseconds + 999) ~/ 1000;
           final text =
@@ -157,7 +179,7 @@ class _ReminderPanelState extends State<ReminderPanel>
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           const Row(children: [
-                            Icon(Icons.hourglass_bottom_rounded,
+                            Icon(Icons.menu_book_rounded,
                                 color: Color(0xffa6f0dc)),
                             SizedBox(width: 10),
                             Expanded(
@@ -173,111 +195,80 @@ class _ReminderPanelState extends State<ReminderPanel>
                                   color: Color(0xffa6f0dc),
                                   fontWeight: FontWeight.w600)),
                           const SizedBox(height: 20),
-                          LayoutBuilder(builder: (context, constraints) {
-                            final clock = Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(text,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                          fontSize: 27,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                          fontFeatures: [
-                                            FontFeature.tabularFigures()
-                                          ])),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                      s.paused
-                                          ? 'PAUSED'
-                                          : 'REMINDER COUNTDOWN',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                          color: Color(0xffdddafa),
-                                          fontSize: 11,
-                                          letterSpacing: 1.2)),
-                                ]);
-                            if (constraints.maxWidth < 210 ||
-                                MediaQuery.textScalerOf(context).scale(18) > 25)
-                              return Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 20),
-                                  child: Semantics(
-                                      label: 'Time remaining $text',
-                                      child: ExcludeSemantics(
-                                          child: Wrap(
-                                              alignment: WrapAlignment.center,
-                                              spacing: 12,
-                                              runSpacing: 12,
-                                              children: [
-                                            for (var index = 0;
-                                                index < 3;
-                                                index++)
-                                              Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Text(text.split(':')[index],
-                                                        style: const TextStyle(
-                                                            color: Colors.white,
-                                                            fontSize: 30,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w700)),
-                                                    Text(
-                                                        [
-                                                          'HRS',
-                                                          'MIN',
-                                                          'SEC'
-                                                        ][index],
-                                                        style: const TextStyle(
-                                                            color: Color(
-                                                                0xffdddafa),
-                                                            fontSize: 11)),
-                                                  ]),
-                                          ]))));
-                            return Center(
-                                child: SizedBox(
-                                    width: 200,
-                                    height: 200,
-                                    child: Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          SizedBox.expand(
-                                              child: CircularProgressIndicator(
-                                                  value: s.hasTimer
-                                                      ? (remaining.inMilliseconds /
-                                                              (s.totalMs == 0
-                                                                  ? 1
-                                                                  : s.totalMs))
-                                                          .clamp(0.0, 1.0)
-                                                      : 1,
-                                                  strokeWidth: 7,
-                                                  color:
-                                                      const Color(0xffa6f0dc),
-                                                  backgroundColor: Colors.white
-                                                      .withAlpha(28),
-                                                  semanticsLabel:
-                                                      'Time remaining')),
-                                          Padding(
-                                              padding: const EdgeInsets.all(12),
-                                              child: clock),
-                                        ])));
-                          }),
-                          const SizedBox(height: 20),
-                          Text(
-                              s.hasTimer
-                                  ? (savedWord.isEmpty
-                                      ? 'Review ${s.timerLevel} vocabulary'
-                                      : savedWord)
-                                  : (widget.word ??
-                                      'Review ${widget.level} vocabulary'),
+                          Text(german,
+                              key: const ValueKey('reminder-word'),
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500)),
+                                  color: Color(0xffa6f0dc),
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.w800)),
+                          if (meaning.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(meaning,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    color: Color(0xffeeeaff), fontSize: 16)),
+                          ],
+                          const SizedBox(height: 16),
+                          Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                const Icon(Icons.timer_outlined,
+                                    color: Color(0xffdddafa), size: 18),
+                                Text(s.paused ? 'Paused' : 'Time remaining',
+                                    style: const TextStyle(
+                                        color: Color(0xffdddafa),
+                                        fontSize: 13)),
+                                Text(text,
+                                    key: const ValueKey('reminder-countdown'),
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures()
+                                        ])),
+                              ]),
                           const SizedBox(height: 8),
+                          LinearProgressIndicator(
+                              value: s.hasTimer
+                                  ? (remaining.inMilliseconds /
+                                          (s.totalMs == 0 ? 1 : s.totalMs))
+                                      .clamp(0.0, 1.0)
+                                  : 1,
+                              minHeight: 3,
+                              color: const Color(0xffa6f0dc),
+                              backgroundColor: Colors.white.withAlpha(28),
+                              semanticsLabel: 'Time remaining'),
+                          const SizedBox(height: 8),
+                          if (widget.onSpeak != null ||
+                              widget.onNextWord != null)
+                            Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: 12,
+                                runSpacing: 8,
+                                children: [
+                                  if (widget.onNextWord != null)
+                                    IconButton.filledTonal(
+                                        tooltip: s.hasTimer
+                                            ? 'Cancel timer to choose another word'
+                                            : 'Choose another reminder word',
+                                        onPressed: c.busy || s.hasTimer
+                                            ? null
+                                            : widget.onNextWord,
+                                        icon: const Icon(
+                                            Icons.play_arrow_rounded)),
+                                  if (widget.onSpeak != null)
+                                    IconButton.filledTonal(
+                                        tooltip: 'Listen to reminder word',
+                                        onPressed: currentWord.isEmpty
+                                            ? null
+                                            : () => widget.onSpeak!(german),
+                                        icon: const Icon(
+                                            Icons.volume_up_rounded)),
+                                ]),
                           const Text(
                               'Android may deliver the notification after this countdown.',
                               textAlign: TextAlign.center,
@@ -470,6 +461,11 @@ class _ReminderPanelState extends State<ReminderPanel>
         });
   }
 }
+
+Future<Duration?> pickReminderDuration(
+        BuildContext context, Duration initial) =>
+    showDialog<Duration>(
+        context: context, builder: (_) => _DurationDialog(initial: initial));
 
 class _DurationDialog extends StatefulWidget {
   const _DurationDialog({required this.initial});

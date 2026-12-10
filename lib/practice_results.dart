@@ -160,6 +160,9 @@ class PracticeResults extends StatelessWidget {
                     color: Colors.white, fontWeight: FontWeight.w500)),
           ])),
       const SizedBox(height: 20),
+      FilledButton(onPressed: onDone, child: const Text('Done for today')),
+      const Text('Your test is finished. More practice below is optional.'),
+      const SizedBox(height: 12),
       LayoutBuilder(builder: (context, constraints) {
         final large = MediaQuery.textScalerOf(context).scale(14) > 19;
         final columns = !large && constraints.maxWidth >= 330 ? 3 : 1;
@@ -310,7 +313,6 @@ class PracticeResults extends StatelessWidget {
           icon: const Icon(Icons.replay_rounded),
           label: const Text('Retake test')),
       const SizedBox(height: 8),
-      TextButton(onPressed: onDone, child: const Text('Done')),
     ]);
   }
 }

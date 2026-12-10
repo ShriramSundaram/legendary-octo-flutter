@@ -1,5 +1,15 @@
 # M07 — daily rhythm, useful progress and Learning Library
 
+## Compact Home goals — 29 November 2026
+
+Owner requested a shorter front page and one place for learning goals. Home now has a single Learning goals card with Words and Conversations selectors. Only the selected area's target, progress and start/continue action are shown. Conversation history, accuracy and correction/review links are collapsed under Conversation activity. Each area keeps its own goal and counting rules. The mission-goal picker scrolls on small screens and at enlarged text sizes.
+
+Cloud saving status, Retry/Sync now and Saved learning sessions have moved to Profile. An app-level lifecycle observer retains resume synchronization even if Profile has never been opened. The initial recovery gate remains in place. No cloud schema, saved records, upload-consolidation policy or production release changes are part of this UI work.
+
+Grammar and Sentence formation are future learning categories: place their activities under Learn and add a selector in this same goal card when real activities and scoring exist. Current selectors are Words and Conversations; no unimplemented categories or invented progress are displayed.
+
+Validation: new widget tests cover category switching, independent mission-goal editing, collapsed/expanded activity, 320px normal/200% text layouts, Profile cloud/session controls and resume pulls without opening Profile. Existing word-review, profile, cloud-conflict and mission regressions were also exercised. No screenshots were taken. The changes are now packaged in the verified signed 1.0.17 (32) AAB; all 208 Flutter tests passed. The earlier wireless APK predates this compact UI, so latest phone UI acceptance remains pending. Production rollout is held for the deletion/privacy items in `release-1.0.17-build.md`.
+
 Owner authorized M07 and additional Learning Library UI improvements on 27 November 2026. Tracked by [M07 #9](https://github.com/ShriramSundaram/legendary-octo-flutter/issues/9) and the existing [UI01 #16](https://github.com/ShriramSundaram/legendary-octo-flutter/issues/16); no duplicate design ticket.
 
 ## Learner experience
@@ -19,11 +29,11 @@ An answer writes its scheduling state, cursor, stable session/position credit an
 
 The calendar day is fixed when an answer is recorded, using device-local time. Moving timezone or the clock does not redistribute old credit. Home refreshes after returning from a route, app resume and a periodic minute check, including midnight. Progress retains the latest 400 active calendar-day entries and 5,000 recent credit IDs; the saved cursor/session checks remain the primary replay guard. This is a local UI/history bound, not M06's cloud attempt-retention policy.
 
-## Dependency boundary — M06 remains open
+## Cloud and mission-goal update — 29 November 2026
 
 The owner explicitly requires cloud session/progress recovery after uninstall and reinstall. [M06 cloud recovery action plan](m06-cloud-session-recovery-plan.md) makes this a prerequisite for closing M07. Version 1.0.9 (24) remains device-local; creating a release bundle did not implement cloud persistence.
 
-**Cloud synchronization is not implemented by this change.** UI explicitly says Saved on this device. M07's acceptance criterion covering synchronized totals and two-device reconciliation cannot be marked complete before M06 provides bounded uploads, operation deduplication and conflict handling. Future synchronization must preserve each recorded day/operation identity; it must not repeatedly sum uploaded aggregate snapshots. No Firestore rules, backend permissions or CI workflows were changed.
+The current test implementation adds M06 synchronization, stable answer-event deduplication and deterministic conflicts. Home shows server-confirmed Synced, Saving or a retry state. Mission goals now have their own daily target, seven-day activity and first-choice accuracy, separate from word reviews. Completing one distinct mission scenario earns one daily mission credit; repeating it does not inflate the goal. Completed mission results include a conversation review with corrections. See [current implementation and acceptance](m06-m08-implementation.md). The historical release validation below describes earlier builds; it does not close the current recovery acceptance checks.
 
 ## Validation and handoff
 

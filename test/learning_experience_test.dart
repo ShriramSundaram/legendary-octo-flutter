@@ -25,7 +25,7 @@ void main() {
                     loadCatalog: () async => reviewCatalog(count: 1),
                     clock: () => now)))));
     await tester.pumpAndSettle();
-    expect(find.text('0 / 10 reviews today'), findsOneWidget);
+    expect(find.text('0 / 10 word reviews today'), findsOneWidget);
     await tester.tap(find.text('Start review'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start practice'));
@@ -36,15 +36,15 @@ void main() {
     await reveal(tester, find.text('Remembered'));
     await tester.tap(find.text('Remembered'));
     await tester.pumpAndSettle();
-    await reveal(tester, find.text('Done'));
-    await tester.tap(find.text('Done'));
+    await reveal(tester, find.text('Done for today'));
+    await tester.tap(find.text('Done for today'));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 10 reviews today'), findsOneWidget);
+    expect(find.text('1 / 10 word reviews today'), findsOneWidget);
     await tester.tap(find.text('Edit goal'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('5 reviews'));
     await tester.pumpAndSettle();
-    expect(find.text('1 / 5 reviews today'), findsOneWidget);
+    expect(find.text('1 / 5 word reviews today'), findsOneWidget);
     expect(storage.value!['progressV1']['goal'], 5);
     await tester.pumpWidget(const SizedBox());
   });

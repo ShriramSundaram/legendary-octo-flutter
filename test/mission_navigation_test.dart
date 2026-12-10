@@ -101,4 +101,64 @@ void main() {
     await tap(tester, find.text('Continue'));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('wrong replies show corrections in feedback and saved history',
+      (tester) async {
+    final mission = pilotMissions().single, store = MemoryMissionStorage();
+    final step = mission.steps.first;
+    final wrong = (step.correct + 1) % step.choices.length;
+    Future<void> open() => tester.pumpWidget(MaterialApp(
+        home:
+            MissionPage(mission: mission, storage: store, speech: NoVoice())));
+    await open();
+    expect(find.text('Test your real-life German'), findsOneWidget);
+    await tap(tester, find.text('Begin mission'));
+    await tap(tester, find.text(step.choices[wrong]));
+    await tap(tester, find.text('Check response'));
+    expect(find.text('Your reply · Incorrect'), findsOneWidget);
+    expect(find.byIcon(Icons.cancel), findsOneWidget);
+    expect(find.text('Correct reply'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.text(step.choices[step.correct]), findsOneWidget);
+    await tap(tester, find.text('Continue'));
+
+    // Reopen the persisted session: corrections must not depend on UI state.
+    await tester.pumpWidget(const SizedBox());
+    await open();
+    await tap(tester, find.text('Continue mission'));
+    await tap(tester, find.text('Conversation so far'));
+    expect(find.text('Your reply · Incorrect'), findsOneWidget);
+    expect(find.text('Correct reply'), findsOneWidget);
+    expect(find.text(step.choices[wrong]), findsOneWidget);
+    expect(find.text(step.choices[step.correct]), findsOneWidget);
+    expect(find.byIcon(Icons.cancel), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('successful retry keeps the wrong first reply in conversation',
+      (tester) async {
+    final mission = pilotMissions().single, store = MemoryMissionStorage();
+    final step = mission.steps.first;
+    final wrong = (step.correct + 1) % step.choices.length;
+    await tester.pumpWidget(MaterialApp(
+        home:
+            MissionPage(mission: mission, storage: store, speech: NoVoice())));
+    await tap(tester, find.text('Begin mission'));
+    await tap(tester, find.text(step.choices[wrong]));
+    await tap(tester, find.text('Check response'));
+    await tap(tester, find.text('Try another reply'));
+    await tap(tester, find.text(step.choices[step.correct]));
+    await tap(tester, find.text('Check response'));
+    expect(find.text('Your reply · Correct'), findsOneWidget);
+    expect(find.byIcon(Icons.cancel), findsNothing);
+    await tap(tester, find.text('Continue'));
+    await tap(tester, find.text('Conversation so far'));
+    expect(find.text('Your first reply · Incorrect'), findsOneWidget);
+    expect(find.text('Your reply · Correct'), findsOneWidget);
+    expect(find.text(step.choices[wrong]), findsOneWidget);
+    expect(find.text(step.choices[step.correct]), findsOneWidget);
+    expect(store.value!['answers'][step.id]['first'], wrong);
+    expect(tester.takeException(), isNull);
+  });
 }

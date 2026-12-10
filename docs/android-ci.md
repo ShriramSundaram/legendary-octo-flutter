@@ -21,9 +21,11 @@ by CI. Superseded runs for the same branch or pull request are cancelled.
 These APKs use the runner's disposable Android debug signing key. They cannot
 update the Play-signed app; use a separate test device/profile or uninstall the
 existing app first (uninstalling removes its local data). The signing key may
-change between runs. Firebase App Check uses the debug provider in these builds:
-protected backend calls require separately registering the device's generated
-debug token in Firebase. CI does not inject or publish debug tokens.
+change between runs. CI uses the nonfunctional Firebase example configuration
+for compilation, so its APKs cannot authenticate or access the production backend.
+Use a local build with your ignored Firebase configuration for connected phone
+testing. CI does not inject or publish credentials or debug tokens. See
+[local Firebase configuration](local-firebase-configuration.md).
 
 ## Release signing
 

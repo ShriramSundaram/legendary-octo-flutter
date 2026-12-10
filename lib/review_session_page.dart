@@ -9,6 +9,8 @@ import 'data/review_scheduler.dart';
 import 'data/review_store.dart';
 import 'data/practice_speech.dart';
 import 'pronunciation_button.dart';
+import 'learning_session_navigation.dart';
+import 'word_reminder.dart';
 
 class ReviewSessionPage extends StatefulWidget {
   final String level;
@@ -19,6 +21,7 @@ class ReviewSessionPage extends StatefulWidget {
   final PracticeSpeech? speech;
   final Set<String>? itemIds;
   final bool previewDraftWords;
+  final bool autoStart;
   const ReviewSessionPage(
       {super.key,
       this.level = 'A1',
@@ -28,12 +31,17 @@ class ReviewSessionPage extends StatefulWidget {
       this.speech,
       this.itemIds,
       this.previewDraftWords = false,
+      this.autoStart = false,
       this.loadCatalog});
   @override
   State<ReviewSessionPage> createState() => _ReviewSessionPageState();
 }
 
 class _ReviewSessionPageState extends State<ReviewSessionPage> {
+  final _scroll = ScrollController();
+  void _showTop() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
+      });
   ReviewController? _controller;
   bool _loading = true,
       _busy = false,
@@ -44,6 +52,7 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
   bool _announced = false;
   @override
   void dispose() {
+    _scroll.dispose();
     unawaited(LearningAudio.instance.stop());
     super.dispose();
   }
@@ -79,6 +88,7 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
         _controller = controller;
         _loading = false;
       });
+      if (widget.autoStart) await _start();
     } catch (_) {
       if (mounted)
         setState(() {
@@ -108,6 +118,7 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
             _notice =
                 'No words to practise right now. Come back when words are due, or include new words.';
         });
+      if (mounted && started) _showTop();
     } catch (_) {
       if (mounted)
         setState(() {
@@ -142,6 +153,7 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
         setState(() {
           _revealed = false;
         });
+      if (mounted && saved) _showTop();
     } catch (_) {
       if (mounted)
         setState(() {
@@ -154,6 +166,37 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
           _busy = false;
         });
     }
+  }
+
+  Widget _wordActions(ReviewController controller) {
+    final word = controller.current!;
+    final german = '${word.item.article} ${word.item.lemma}'.trim();
+    final listen = PronunciationButton(
+        label: 'Listen',
+        key: ValueKey(word.item.id),
+        text: german,
+        speech: widget.speech);
+    final remind = TextButton.icon(
+        onPressed: _busy
+            ? null
+            : () => showWordReminder(context,
+                itemId: word.item.id,
+                level: word.item.level,
+                german: german,
+                meaning: word.item.meaning),
+        icon: const Icon(Icons.add_alarm),
+        label: const Text('Remind me'));
+    return LayoutBuilder(builder: (context, box) {
+      if (box.maxWidth >= 240 &&
+          MediaQuery.textScalerOf(context).scale(14) <= 20) {
+        return Row(children: [
+          Expanded(child: listen),
+          const SizedBox(width: 8),
+          Expanded(child: remind)
+        ]);
+      }
+      return Column(children: [listen, remind]);
+    });
   }
 
   @override
@@ -176,6 +219,7 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
                               onPressed: _load, child: const Text('Retry')),
                         ])))
                 : SingleChildScrollView(
+                    controller: _scroll,
                     padding: const EdgeInsets.all(20),
                     child: Center(
                         child: ConstrainedBox(
@@ -204,6 +248,8 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
                                                 color:
                                                     theme.colorScheme.error))),
                                   if (!_started) ...[
+                                    const Text('LEARN · Word recall'),
+                                    const SizedBox(height: 8),
                                     Text(
                                         'Recall first. Reveal, then choose how it went.',
                                         style: theme.textTheme.headlineSmall),
@@ -213,6 +259,9 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
                                     Text(widget.itemIds == null
                                         ? 'Up to 10 words per session. Due words come first.'
                                         : 'Review this mission’s words, including words already scheduled for later. Your normal review dates are preserved for early Remembered answers.'),
+                                    const SizedBox(height: 8),
+                                    const Text(
+                                        'Reveal the meaning, then tap Again if you need another look or Remembered if you recalled it. Answer every card to finish and see your summary. You can leave and continue later.'),
                                     if (!controller.canResume &&
                                         widget.itemIds == null)
                                       CheckboxListTile(
@@ -280,8 +329,11 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
                                     const SizedBox(height: 20),
                                     FilledButton(
                                         onPressed: () =>
-                                            Navigator.of(context).pop(),
-                                        child: const Text('Done')),
+                                            LearningSessionNavigation.finish(
+                                                context),
+                                        child: const Text('Done for today')),
+                                    const Text(
+                                        'Your session is finished. Further practice is optional.'),
                                   ] else ...[
                                     Text(
                                         'Word ${active.position + 1} of ${active.ids.length}'),
@@ -307,13 +359,7 @@ class _ReviewSessionPageState extends State<ReviewSessionPage> {
                                                       textAlign:
                                                           TextAlign.center),
                                                   const SizedBox(height: 20),
-                                                  PronunciationButton(
-                                                      key: ValueKey(controller
-                                                          .current!.item.id),
-                                                      text:
-                                                          '${controller.current!.item.article} ${controller.current!.item.lemma}'
-                                                              .trim(),
-                                                      speech: widget.speech),
+                                                  _wordActions(controller),
                                                   if (!_revealed)
                                                     const Text(
                                                         'Try to recall the meaning before revealing it.',

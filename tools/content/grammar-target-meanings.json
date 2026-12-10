@@ -1,0 +1,53 @@
+{
+  "B1": [
+    "I'm staying home because I'm ill.",
+    "She says that the course starts tomorrow.",
+    "Although it is raining, we are going for a walk.",
+    "If I have time, I will call you.",
+    "That is the woman who lives next to us.",
+    "I don't know whether the shop is open."
+  ],
+  "B2": [
+    "The door is closed every evening (present process passive).",
+    "The letters were sent yesterday (past process passive).",
+    "The text has already been translated (passive Perfekt).",
+    "The application must be submitted today.",
+    "The window is being opened now (present process passive).",
+    "The rules should be explained clearly."
+  ],
+  "C1": [
+    "She says she has no time today.",
+    "The witness reports that he saw everything.",
+    "The spokesperson explains that the contract is valid.",
+    "The manager emphasises that everyone must follow the rules.",
+    "The report says that the company is opening a new location.",
+    "The doctor says there is no reason to worry.",
+    "The minister declares that he is confident.",
+    "The witness says that she saw the car.",
+    "The company announces that the delivery will arrive tomorrow.",
+    "The doctor explains that the patient must recover.",
+    "The spokesperson emphasises that there is progress.",
+    "The chairperson says that the plan remains unchanged.",
+    "The witness reports that he went home immediately.",
+    "The manager explains that everyone can participate.",
+    "The company reports that revenue has increased.",
+    "The author says that she is working on a new book.",
+    "The report states that the facility is safe.",
+    "The authority explains that the application has been submitted in full.",
+    "The witness emphasises that she remembers the incident precisely.",
+    "The spokesperson says that the committee is meeting tomorrow.",
+    "The minister explains that the proposal has been examined.",
+    "The driver reports that he braked in time.",
+    "The customer explains that she would like a refund.",
+    "The manager emphasises that no one may enter the room.",
+    "The spokesperson explains that the meeting begins at ten o'clock."
+  ],
+  "C2": [
+    "The more precise the planning is, the lower the risk is.",
+    "The application was neither complete nor submitted on time.",
+    "The results are admittedly provisional, but already informative.",
+    "Despite intensive examination, some questions remained open.",
+    "The measure is to be implemented provided that funding is secured.",
+    "Although the data are incomplete, a trend can be identified."
+  ]
+}

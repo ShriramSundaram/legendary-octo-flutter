@@ -3,6 +3,7 @@ import 'learning_models.dart';
 import 'review_scheduler.dart';
 import 'review_store.dart';
 import 'learning_progress.dart';
+import 'privacy_runtime.dart';
 
 class ReviewSession {
   final String id;
@@ -137,6 +138,13 @@ class ReviewController {
             entry.key: encodeReviewState(entry.value)
         },
         'session': session?.toMap(),
+        'sessionsV1': {
+          ...storage.read()?['sessionsV1'] as Map? ?? {},
+          if (storage.read()?['session'] is Map &&
+              storage.read()?['session']['id'] is String)
+            storage.read()!['session']['id']: storage.read()!['session'],
+          if (session != null) session.id: session.toMap(),
+        },
         'progressV1': progress.toMap(),
       };
 
@@ -179,6 +187,7 @@ class ReviewController {
             practiceOnly: onlyItemIds != null);
         await storage.write(_snapshot(_states, next));
         session = next;
+        PrivacyRuntime.event('review_start', kind: 'review');
         return true;
       });
     } finally {
@@ -235,6 +244,9 @@ class ReviewController {
         _states = nextStates;
         session = next;
         progress = nextProgress;
+        if (next.complete)
+          PrivacyRuntime.event('review_complete',
+              kind: 'review', count: next.position);
         return true;
       });
     } finally {

@@ -3,15 +3,68 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:germanreminder/data/reminder_controller.dart';
 import 'package:germanreminder/reminder_panel.dart';
+import 'package:germanreminder/data/offline_vocabulary_loader.dart';
 import 'reminder_test_support.dart';
+
+Future<void> tap(WidgetTester tester, String label) async {
+  await tester.ensureVisible(find.text(label));
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   setUpAll(tzdata.initializeTimeZones);
-  Future<void> tap(WidgetTester tester, String label) async {
-    await tester.ensureVisible(find.text(label));
-    await tester.tap(find.text(label));
+  testWidgets('word controls use the displayed word and pin the active timer',
+      (tester) async {
+    final vocabulary = await tester.runAsync(() => loadOfflineVocabulary());
+    final words = vocabulary!.words.take(2).toList();
+    final controller =
+        ReminderController(MemoryReminderStorage(), FakeReminderBackend());
+    await controller.refresh();
+    var index = 0;
+    final spoken = <String>[];
+    late StateSetter update;
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body:
+        SingleChildScrollView(
+            child: StatefulBuilder(builder: (context, setState) {
+      update = setState;
+      return ReminderPanel(
+          level: 'A1',
+          controller: controller,
+          itemId: words[index].id,
+          word: words[index].display,
+          onSpeak: spoken.add,
+          onNextWord: () => setState(() => index = 1));
+    })))));
     await tester.pumpAndSettle();
-  }
+    Future<void> press(String tooltip) async {
+      final button = find.byTooltip(tooltip);
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    await press('Listen to reminder word');
+    expect(spoken.last, words[0].german);
+    await press('Choose another reminder word');
+    expect(find.text(words[1].german), findsOneWidget);
+    await tap(tester, 'Start timer');
+    final next = tester.widget<IconButton>(find.byWidgetPredicate((widget) =>
+        widget is IconButton &&
+        widget.tooltip == 'Cancel timer to choose another word'));
+    expect(next.onPressed, isNull);
+    update(() => index = 0);
+    await tester.pumpAndSettle();
+    expect(find.text(words[1].german), findsOneWidget);
+    expect(find.text(words[0].german), findsNothing);
+    await press('Listen to reminder word');
+    expect(spoken.last, words[1].german);
+    await tap(tester, 'Cancel timer');
+    expect(find.text(words[0].german), findsOneWidget);
+    expect(find.byTooltip('Choose another reminder word'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
 
   testWidgets('new timer offers presets and durable pause resume cancel',
       (tester) async {
@@ -91,8 +144,12 @@ void main() {
             home: Scaffold(
                 body: SingleChildScrollView(
                     padding: const EdgeInsets.all(16),
-                    child:
-                        ReminderPanel(level: 'A1', controller: controller)))));
+                    child: ReminderPanel(
+                        level: 'A1',
+                        controller: controller,
+                        word: 'das Haus',
+                        onSpeak: (_) {},
+                        onNextWord: () {})))));
         await tester.pumpAndSettle();
         await tap(tester, 'Make it a habit');
         await tester.ensureVisible(find.text('Save schedule'));

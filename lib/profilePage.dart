@@ -12,7 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'germanBasicTest.dart';
 import 'profile_widgets.dart';
-import 'reminder_runtime.dart';
+import 'account_deletion_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({Key? key, this.onHome}) : super(key: key);
@@ -73,50 +73,9 @@ class _ProfilePageState extends State<ProfilePage> {
     loadImage();
   }
 
-  void deleteUserAccount() async {
-    try {
-      await ReminderRuntime.disableBeforeSignOut();
-      await FirebaseAuth.instance.currentUser!.delete();
-      if (!mounted) return;
-
-      showDialog(
-          context: context,
-          builder: (context) => CupertinoAlertDialog(
-                title: Text('Alert !!!!'),
-                content: Text('Your Account is Deleted!'),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      goToFrontScreen(context);
-                    },
-                    child: Text('Close'),
-                  )
-                ],
-              ));
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-
-      showDialog(
-          context: context,
-          builder: (context) => CupertinoAlertDialog(
-                title: Text('Alert !!!!'),
-                content: Text(e.toString()),
-                actions: [
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text('Close'),
-                  )
-                ],
-              ));
-    } catch (_) {
-      if (mounted)
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(
-                'Could not cancel reminders before account deletion. Please try again.')));
-    }
+  void deleteUserAccount() {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const AccountDeletionPage()));
   }
 
   void goToFrontScreen(BuildContext context) {
@@ -156,19 +115,20 @@ class _ProfilePageState extends State<ProfilePage> {
     showDialog(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Delete Account !!'),
-        content: const Text('Are you sure You want to Delete Account?'),
+        title: const Text('Request account deletion'),
+        content: const Text(
+            'Review how to request removal of your account and saved learning data.'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.pop(dialogContext);
               deleteUserAccount();
             },
-            child: const Text('YES'),
+            child: const Text('Continue'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('NO'),
+            child: const Text('Cancel'),
           ),
         ],
       ),

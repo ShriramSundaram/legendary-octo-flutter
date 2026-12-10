@@ -175,6 +175,7 @@ class _UserCollectionDatabaseState extends State<UserCollectionDatabase> {
           onPressed: _saving ? null : _addDialog,
           child: const Icon(Icons.add)),
       body: Column(children: [
+        const MyWordsGuide(),
         VocabularySearchField(
             controller: _search,
             onChanged: (s) => setState(() => query = s.trim().toLowerCase())),
@@ -199,7 +200,7 @@ class _UserCollectionDatabaseState extends State<UserCollectionDatabase> {
                 emptyMessage: _loading
                     ? 'Loading words…'
                     : query.isEmpty
-                        ? 'You have no saved words yet. Tap + to add one.'
+                        ? 'Your personal words will appear here.'
                         : 'No matching saved words.')),
         if (_page?.hasMore == true)
           const Padding(

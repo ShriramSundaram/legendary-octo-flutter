@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'learning_sound_settings.dart';
+import 'privacy_settings.dart';
+import 'cloud_status_panel.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({
@@ -68,6 +70,8 @@ class ProfileView extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   const LearningSoundSettings(),
+                  const CloudStatusPanel(),
+                  const PrivacySettings(),
                   const SizedBox(height: 12),
                   OutlinedButton(
                     onPressed: onDelete,

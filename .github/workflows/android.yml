@@ -64,6 +64,9 @@ jobs:
           mkdir -p "$init_dir"
           cp tools/ci-maven-central.init.gradle "$init_dir/ci-maven-central.init.gradle"
 
+      - name: Configure nonfunctional Firebase client for CI compilation
+        run: cp android/app/google-services.example.json android/app/google-services.json
+
       - name: Build debug APKs
         run: bash tools/ci-build-debug-apks.sh
 

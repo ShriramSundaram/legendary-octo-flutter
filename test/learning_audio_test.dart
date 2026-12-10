@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,12 +7,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:germanreminder/data/learning_audio.dart';
 import 'package:germanreminder/mission_page.dart';
 import 'package:germanreminder/learning_sound_settings.dart';
+import 'package:germanreminder/activity_lesson_page.dart';
+import 'package:germanreminder/data/account_store.dart';
+import 'package:germanreminder/data/learning_activities.dart';
+import 'package:germanreminder/data/practice_session.dart';
+import 'package:germanreminder/practice_page.dart';
+import 'package:germanreminder/data/missions.dart';
+import 'learning_activities_test.dart' show ActivityBox;
 import 'missions_test.dart' show pilotMissions, MemoryMissionStorage;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final calls = <MethodCall>[];
-  setUp(() {
+  setUp(() async {
     calls.clear();
     SharedPreferences.setMockInitialValues({});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -18,10 +27,93 @@ void main() {
       calls.add(call);
       return null;
     });
+    await LearningAudio.instance.configure(soundEffects: true, voiceCues: true);
+    calls.clear();
   });
   tearDown(() => TestDefaultBinaryMessengerBinding
       .instance.defaultBinaryMessenger
       .setMockMethodCallHandler(LearningAudio.channel, null));
+  for (final area in ActivityArea.values) {
+    for (final resume in [false, true]) {
+      testWidgets(
+          '${area.name} has its own ${resume ? 'resume' : 'start'} voice',
+          (tester) async {
+        final lessons = decodeActivities(
+            File('assets/learning_activities_v1.json').readAsStringSync());
+        final lesson = lessons.firstWhere((l) => l.area == area);
+        AccountStore.activeUid = 'audio-learner';
+        AccountStore.cloudWrite = null;
+        addTearDown(() => AccountStore.activeUid = null);
+        final storage = AccountActivityStorage(
+            AccountStore(ActivityBox(), 'audio-learner'));
+        if (resume)
+          await storage.start(ActivityAttempt.start(lesson, DateTime.now()));
+        final before = jsonEncode(storage.read());
+        await tester.pumpWidget(MaterialApp(
+            home: ActivityLessonPage(lesson: lesson, storage: storage)));
+        await tester.pumpAndSettle();
+        if (!resume) {
+          final button = find.text(area == ActivityArea.sentences
+              ? 'Start sentence test'
+              : lesson.conjugation != null
+                  ? 'Practise these forms'
+                  : 'Start guided practice');
+          await tester.ensureVisible(button);
+          await tester.tap(button);
+          await tester.pumpAndSettle();
+        } else {
+          expect(jsonEncode(storage.read()), before);
+        }
+        final expected = area == ActivityArea.sentences
+            ? (resume ? 'sentenceResume' : 'sentenceIntro')
+            : (resume ? 'grammarResume' : 'grammarIntro');
+        final events = calls
+            .where((c) => c.method == 'play')
+            .map((c) => (c.arguments as Map)['event']);
+        expect(events, contains(expected));
+        expect(events, isNot(contains('practiceIntro')));
+        expect(events, isNot(contains('testIntro')));
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+  for (final quick in [false, true]) {
+    testWidgets('${quick ? 'quick check' : 'word test'} keeps vocabulary audio',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+          home: PracticePage(cards: const [
+        PracticeCard(
+            id: 'audio-word',
+            prompt: 'Haus',
+            answer: 'house',
+            explanation: 'das Haus',
+            options: ['house', 'car'])
+      ], level: 'A1', quickCheck: quick)));
+      await tester.pumpAndSettle();
+      expect(
+          calls
+              .where((c) => c.method == 'play')
+              .map((c) => (c.arguments as Map)['event']),
+          contains(quick ? 'quickIntro' : 'testIntro'));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+  testWidgets('saved conversation announces conversation resume',
+      (tester) async {
+    final mission = pilotMissions().single;
+    final storage = MemoryMissionStorage();
+    await MissionController(mission, storage).begin();
+    await tester.pumpWidget(MaterialApp(
+        home: MissionPage(
+            mission: mission, storage: storage, resumeImmediately: true)));
+    await tester.pumpAndSettle();
+    expect(
+        calls
+            .where((c) => c.method == 'play')
+            .map((c) => (c.arguments as Map)['event']),
+        contains('missionResume'));
+    await tester.pumpWidget(const SizedBox());
+  });
   test('distinct confirmed outcomes reach native audio without score mutations',
       () async {
     final audio = LearningAudio();

@@ -4,6 +4,7 @@ import 'data/learning_audio.dart';
 import 'learning_hub_page.dart';
 import 'profilePage.dart';
 import 'userCollectionDatabase.dart';
+import 'learning_session_navigation.dart';
 
 /// One canonical Learn destination, with lazy pages retained across tab changes.
 class LearningShell extends StatefulWidget {
@@ -27,6 +28,34 @@ class LearningShell extends StatefulWidget {
 class _LearningShellState extends State<LearningShell> {
   int selected = 0;
   final opened = <int>{0};
+  ModalRoute<dynamic>? homeRoute;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (homeRoute != route) {
+      if (homeRoute != null)
+        LearningSessionNavigation.unregisterHome(homeRoute!);
+      homeRoute = route;
+      if (route != null)
+        LearningSessionNavigation.registerHome(route, () {
+          if (!mounted) return;
+          if (selected == 0) {
+            widget.onHomeSelected?.call();
+          } else {
+            _go(0);
+          }
+        });
+    }
+  }
+
+  @override
+  void dispose() {
+    if (homeRoute != null) LearningSessionNavigation.unregisterHome(homeRoute!);
+    super.dispose();
+  }
+
   void _go(int index) {
     if (selected == index) return;
     unawaited(LearningAudio.instance.play(LearningCue.tap));

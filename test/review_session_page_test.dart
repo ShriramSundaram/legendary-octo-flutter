@@ -25,6 +25,30 @@ class CardSpeech implements PracticeSpeech {
 }
 
 void main() {
+  testWidgets('Listen and Remind me share a row on the phone word card',
+      (tester) async {
+    tester.view.physicalSize = const Size(393, 850);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(MaterialApp(
+        home: ReviewSessionPage(
+            storage: MemoryReviewStorage(),
+            autoStart: true,
+            clock: () => reviewNow,
+            loadCatalog: () async => reviewCatalog(count: 1))));
+    await tester.pumpAndSettle();
+    final listen = tester.getCenter(find.text('Listen'));
+    final remind = tester.getCenter(find.text('Remind me'));
+    expect((listen.dy - remind.dy).abs(), lessThan(4));
+    expect(find.text('Remind me').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Reveal meaning'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remembered').hitTestable(), findsOneWidget);
+    expect(find.text('Remind me').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets(
       'pronunciation stays inside the recall card without revealing meaning',
       (tester) async {
@@ -37,11 +61,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start practice'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hear pronunciation'));
+    await tester.tap(find.text('Listen'));
     await tester.pumpAndSettle();
     expect(speech.spoken.length, 1);
     expect(find.text('meaning-0'), findsNothing);
-    await tester.tap(find.text('Hear pronunciation'));
+    await tester.tap(find.text('Listen'));
     await tester.pumpAndSettle();
     expect(speech.spoken.length, 2);
     await tester.tap(find.text('Reveal meaning'));
@@ -52,7 +76,7 @@ void main() {
     expect(speech.stops, greaterThan(0));
     expect(find.text('meaning-1'), findsNothing);
     speech.available = false;
-    await tester.tap(find.text('Hear pronunciation'));
+    await tester.tap(find.text('Listen'));
     await tester.pumpAndSettle();
     expect(find.textContaining('German audio is unavailable.'), findsOneWidget);
     expect(find.text('Reveal meaning'), findsOneWidget);

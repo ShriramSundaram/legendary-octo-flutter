@@ -1,0 +1,140 @@
+@sentences-A1
+I buy bread.|Ich kaufe Brot.|Ich||Kaufe is the present-tense verb for ich and follows the subject.
+You are listening to music.|Du hörst Musik.|Du||The du form hörst follows the subject.
+We are playing football.|Wir spielen Fußball.|Wir||The plural subject wir takes spielen.
+She reads a book.|Sie liest ein Buch.|Sie||For singular sie, lesen changes its stem: sie liest.
+He has a bicycle.|Er hat ein Fahrrad.|Er||Haben is irregular: er hat.
+I am at home today.|Ich bin heute zu Hause.|Ich||Use bin with ich; heute follows the finite verb here.
+The children are tired.|Die Kinder sind müde.|Die Kinder||The plural subject Die Kinder takes sind.
+Tomorrow we are visiting Anna.|Morgen besuchen wir Anna.|Morgen||After the fronted time expression Morgen, besuchen comes before wir.
+In the evening I cook soup.|Am Abend koche ich Suppe.|Am Abend||Am Abend is one fronted phrase; koche occupies the next position.
+At eight o'clock the bus comes.|Um acht Uhr kommt der Bus.|Um acht Uhr||The complete time phrase takes first position; kommt follows it.
+Where does your sister work?|Wo arbeitet deine Schwester?|Wo||Wo comes before arbeitet, followed by the subject deine Schwester.
+What are you drinking?|Was trinkst du?|Was||The question word Was is followed by trinkst and then du.
+When are we eating?|Wann essen wir?|Wann||In this question, essen follows Wann and precedes wir.
+Are you coming today?|Kommst du heute?|Kommst||The yes/no question begins with the finite verb Kommst.
+Do you have time tomorrow?|Habt ihr morgen Zeit?|Habt||With ihr, the yes/no question starts with Habt.
+My mother drinks tea.|Meine Mutter trinkt Tee.|Meine Mutter||Meine Mutter is one subject phrase and takes trinkt.
+We are learning together today.|Wir lernen heute zusammen.|Wir||Lernen follows wir; the time expression comes afterwards here.
+The shop opens at nine o'clock.|Das Geschäft öffnet um neun Uhr.|Das Geschäft||The singular subject Das Geschäft takes öffnet.
+How much does the ticket cost?|Wie viel kostet die Fahrkarte?|Wie viel||The question phrase Wie viel is followed by kostet, then the subject.
+@sentences-A2
+I bought bread.|Ich habe Brot gekauft.|Ich||Habe agrees with ich; gekauft closes the Perfekt bracket.
+We waited for the bus.|Wir haben auf den Bus gewartet.|Wir||Warten uses haben; gewartet remains at the end.
+You paid the bill.|Du hast die Rechnung bezahlt.|Du||Use hast with du and bezahlt as the participle.
+She visited her grandmother.|Sie hat ihre Großmutter besucht.|Sie||Besuchen uses haben and forms besucht without ge-.
+He went to Berlin by train.|Er ist mit dem Zug nach Berlin gefahren.|Er||This journey uses ist; gefahren ends the sentence.
+The children played in the garden.|Die Kinder haben im Garten gespielt.|Die Kinder||The plural subject takes haben; gespielt is the participle.
+Yesterday we arrived late.|Gestern sind wir spät angekommen.|Gestern||After Gestern, put sind before wir; angekommen stays at the end.
+In the evening I read a book.|Am Abend habe ich ein Buch gelesen.|Am Abend||The fronted time phrase is followed by habe; gelesen closes the bracket.
+We got up early today.|Heute sind wir früh aufgestanden.|Heute||Aufstehen uses sein here; sind follows Heute.
+I lost my key.|Ich habe meinen Schlüssel verloren.|Ich||Verlieren uses haben; its participle is verloren.
+You wrote an email.|Du hast eine E-Mail geschrieben.|Du||The auxiliary hast follows du; geschrieben is the participle.
+My brother cooked dinner.|Mein Bruder hat das Abendessen gekocht.|Mein Bruder||The singular subject takes hat; gekocht is placed last.
+We tidied the kitchen.|Wir haben die Küche aufgeräumt.|Wir||Aufgeräumt places ge- between the separable prefix and the stem.
+She stayed at home.|Sie ist zu Hause geblieben.|Sie||Bleiben uses sein in the Perfekt: sie ist geblieben.
+Have you finished your homework?|Hast du deine Hausaufgaben gemacht?|Hast||The yes/no question starts with Hast and ends with gemacht.
+Have you all seen the film?|Habt ihr den Film gesehen?|Habt||Use Habt for ihr, followed later by gesehen.
+When did the course begin?|Wann hat der Kurs begonnen?|Wann||After Wann comes hat; begonnen is the participle of beginnen.
+Where did you live?|Wo hast du gewohnt?|Wo||The question word precedes hast; gewohnt ends the question.
+Why did she call?|Warum hat sie angerufen?|Warum||Anrufen is separable; angerufen is the participle at the end.
+@sentences-B1
+I am learning German because I work in Berlin.|Ich lerne Deutsch, weil ich in Berlin arbeite.|Ich|weil ich in Berlin arbeite|Weil introduces a subordinate clause; its finite verb arbeite comes last.
+He says that he has no time.|Er sagt, dass er keine Zeit hat.|Er|dass er keine Zeit hat|The dass clause ends with the finite verb hat.
+Although I am tired, I am cooking dinner.|Obwohl ich müde bin, koche ich das Abendessen.|Obwohl|Obwohl ich müde bin|The fronted obwohl clause ends in bin; the main clause begins with koche.
+If you need help, call me.|Wenn du Hilfe brauchst, ruf mich an.|Wenn|Wenn du Hilfe brauchst|Brauchst closes the condition; the imperative main clause starts with ruf.
+I do not know whether he is coming today.|Ich weiß nicht, ob er heute kommt.|Ich weiß nicht,|ob er heute kommt|The indirect yes/no question starts with ob and ends with kommt.
+That is the book that I bought yesterday.|Das ist das Buch, das ich gestern gekauft habe.|Das ist|das ich gestern gekauft habe|The relative pronoun das refers to Buch; habe closes the relative clause.
+The woman who works here is friendly.|Die Frau, die hier arbeitet, ist freundlich.|Die Frau,|die hier arbeitet|The relative clause adds information about Frau and is enclosed by commas.
+I will call you when I arrive.|Ich rufe dich an, wenn ich ankomme.|Ich|wenn ich ankomme|In the subordinate clause, the separable verb is joined: ankomme.
+We are staying home because it is snowing.|Wir bleiben zu Hause, weil es schneit.|Wir|weil es schneit|The reason is expressed by a weil clause with schneit at the end.
+She hopes that the train will arrive on time.|Sie hofft, dass der Zug pünktlich ankommt.|Sie|dass der Zug pünktlich ankommt|The finite verb ankommt closes the dass clause.
+Before I go to work, I eat breakfast.|Bevor ich zur Arbeit gehe, frühstücke ich.|Bevor|Bevor ich zur Arbeit gehe|The fronted bevor clause ends in gehe; frühstücke follows the comma.
+After we have eaten, we go for a walk.|Nachdem wir gegessen haben, gehen wir spazieren.|Nachdem|Nachdem wir gegessen haben|The Perfekt clause ends with gegessen haben; gehen starts the main clause.
+I am asking whether the room is still available.|Ich frage, ob das Zimmer noch frei ist.|Ich|ob das Zimmer noch frei ist|Ob introduces the indirect question; ist belongs at its end.
+The man who is sitting there is my neighbour.|Der Mann, der dort sitzt, ist mein Nachbar.|Der Mann,|der dort sitzt|The relative pronoun der refers to Mann; sitzt closes the inserted clause.
+We are happy because you are visiting us.|Wir freuen uns, weil du uns besuchst.|Wir|weil du uns besuchst|The reason clause has besuchst at the end.
+Although the tickets are expensive, we are going to the concert.|Obwohl die Karten teuer sind, gehen wir ins Konzert.|Obwohl|Obwohl die Karten teuer sind|Sind closes the plural subordinate clause; gehen follows the comma.
+If the weather is good, we will have a picnic.|Wenn das Wetter gut ist, machen wir ein Picknick.|Wenn|Wenn das Wetter gut ist|The conditional clause takes first position, so machen precedes wir.
+She explains why the shop is closed.|Sie erklärt, warum das Geschäft geschlossen ist.|Sie|warum das Geschäft geschlossen ist|In this indirect question, warum is followed by verb-final order.
+I know where you live.|Ich weiß, wo du wohnst.|Ich|wo du wohnst|The indirect question introduced by wo ends in wohnst.
+@sentences-B2
+The meals are prepared in the kitchen.|Die Mahlzeiten werden in der Küche zubereitet.|Die Mahlzeiten|werden|The plural present process passive uses werden plus zubereitet.
+The bridge is being repaired today.|Die Brücke wird heute repariert.|Die Brücke|wird|The singular present passive uses wird with the participle repariert.
+The windows were cleaned yesterday.|Die Fenster wurden gestern geputzt.|Die Fenster|wurden|Wurden agrees with plural Fenster in the past process passive.
+The patient was examined in the morning.|Der Patient wurde am Morgen untersucht.|Der Patient|wurde|Wurde marks the singular past process passive.
+The room has been reserved.|Das Zimmer ist reserviert worden.|Das Zimmer|worden|The passive Perfekt ends with worden rather than geworden.
+The tickets have been checked.|Die Fahrkarten sind kontrolliert worden.|Die Fahrkarten|sind|The plural passive Perfekt uses sind plus participle plus worden.
+The invoice must be paid by Friday.|Die Rechnung muss bis Freitag bezahlt werden.|Die Rechnung|werden|After the modal muss, the passive infinitive ends with werden.
+The computers should be switched off.|Die Computer sollen ausgeschaltet werden.|Die Computer|werden|The plural modal sollen combines with ausgeschaltet werden.
+The error can be corrected quickly.|Der Fehler kann schnell korrigiert werden.|Der Fehler|werden|The passive infinitive after kann is korrigiert werden.
+The parcel may not be opened.|Das Paket darf nicht geöffnet werden.|Das Paket|werden|Darf nicht is followed by the passive infinitive geöffnet werden.
+Tomorrow the new library will be opened (present passive).|Morgen wird die neue Bibliothek eröffnet.|Morgen|wird|After Morgen, the singular finite auxiliary wird precedes the subject.
+After the storm, the roads were closed.|Nach dem Sturm wurden die Straßen gesperrt.|Nach dem Sturm|wurden|The fronted time phrase is followed by plural wurden.
+The application has already been approved.|Der Antrag ist bereits genehmigt worden.|Der Antrag|worden|The passive Perfekt is ist genehmigt worden.
+The guests are being welcomed at the entrance.|Die Gäste werden am Eingang begrüßt.|Die Gäste|werden|Use plural werden with Gäste in the present passive.
+Before the meeting, the documents must be copied.|Vor der Sitzung müssen die Unterlagen kopiert werden.|Vor der Sitzung|werden|The modal passive bracket is müssen ... kopiert werden.
+The old building was demolished last year.|Das alte Gebäude wurde letztes Jahr abgerissen.|Das alte Gebäude|wurde|The singular past auxiliary wurde combines with abgerissen.
+The address can be changed online.|Die Adresse kann online geändert werden.|Die Adresse|werden|Kann is followed by the passive infinitive geändert werden.
+The questions should be answered in writing.|Die Fragen sollen schriftlich beantwortet werden.|Die Fragen|werden|Sollen marks the instruction; beantwortet werden remains at the end.
+The decision was announced after the meeting.|Die Entscheidung wurde nach der Sitzung bekannt gegeben.|Die Entscheidung|wurde|The past passive uses wurde; the participle is bekannt gegeben.
+@sentences-C1
+To avoid mistakes, we check every detail.|Um Fehler zu vermeiden, prüfen wir jedes Detail.|Um Fehler||Um ... zu expresses a purpose with the same understood subject as the main clause.
+Without hesitating for long, she accepted the offer.|Ohne lange zu zögern, nahm sie das Angebot an.|Ohne lange||The fronted infinitive clause ends in zu zögern; nahm begins the main clause.
+Instead of waiting, he called directly.|Anstatt zu warten, rief er direkt an.|Anstatt||Anstatt introduces the alternative action; the main verb separates into rief ... an.
+We meet to discuss the results.|Wir treffen uns, um die Ergebnisse zu besprechen.|Wir||The purpose clause ends with zu besprechen.
+She left without saying goodbye.|Sie ging, ohne sich zu verabschieden.|Sie||The reflexive infinitive phrase is sich zu verabschieden.
+He tried to solve the problem alone.|Er versuchte, das Problem allein zu lösen.|Er||Versuchte is followed by a zu-infinitive clause ending in zu lösen.
+We are planning to work abroad.|Wir planen, im Ausland zu arbeiten.|Wir||Planen introduces the intended action in a zu-infinitive clause.
+It is important to submit the documents on time.|Es ist wichtig, die Unterlagen rechtzeitig einzureichen.|Es ist||With separable einreichen, zu is inserted into einzureichen.
+She promised to call the next day.|Sie versprach, am nächsten Tag anzurufen.|Sie||The separable verb anrufen becomes anzurufen in the infinitive clause.
+We decided to cancel the trip.|Wir beschlossen, die Reise abzusagen.|Wir||The separable verb absagen becomes abzusagen.
+He forgot to lock the door.|Er vergaß, die Tür abzuschließen.|Er||The infinitive clause ends with the separable zu-form abzuschließen.
+To be better prepared, she read the report.|Um besser vorbereitet zu sein, las sie den Bericht.|Um besser||The purpose clause ends with zu sein, followed by the main verb las.
+Instead of criticising the plan, they suggested an alternative.|Anstatt den Plan zu kritisieren, schlugen sie eine Alternative vor.|Anstatt den Plan||The main separable verb forms the bracket schlugen ... vor.
+Without having read the contract, he signed it.|Ohne den Vertrag gelesen zu haben, unterschrieb er ihn.|Ohne den Vertrag||The perfect infinitive gelesen zu haben places the reading before the signing.
+She asked to be called back later.|Sie bat darum, später zurückgerufen zu werden.|Sie||The passive infinitive ends with zurückgerufen zu werden.
+The team hopes to finish on time.|Das Team hofft, rechtzeitig fertig zu werden.|Das Team||The infinitive clause ends with fertig zu werden.
+It is possible to change the booking online.|Es ist möglich, die Buchung online zu ändern.|Es ist||The infinitive clause explains what is possible and ends in zu ändern.
+We agreed to share the costs.|Wir vereinbarten, die Kosten zu teilen.|Wir||The agreed action is expressed by die Kosten zu teilen.
+To improve her pronunciation, she practises every day.|Um ihre Aussprache zu verbessern, übt sie jeden Tag.|Um ihre Aussprache||The purpose clause refers to the same learner as the main subject sie.
+@sentences-C2
+The longer we wait, the more difficult the decision becomes.|Je länger wir warten, desto schwieriger wird die Entscheidung.|Je länger|desto|The correlative construction pairs je with desto; wird follows the comparative phrase.
+Neither the timetables nor the budgets were realistic.|Weder die Zeitpläne noch die Budgets waren realistisch.|Weder|Weder|Weder ... noch joins two plural noun phrases; waren is the plural finite verb.
+The proposal is admittedly ambitious, but it remains achievable.|Der Vorschlag ist zwar ehrgeizig, bleibt aber umsetzbar.|Der Vorschlag|zwar|Zwar marks the concession that is contrasted by aber.
+Despite the limited resources, the project was completed.|Trotz der begrenzten Mittel wurde das Projekt abgeschlossen.|Trotz der|Trotz|The fronted trotz phrase is followed by the finite passive auxiliary wurde.
+The agreement applies provided that both sides agree.|Die Vereinbarung gilt, sofern beide Seiten zustimmen.|Die Vereinbarung|sofern|Sofern introduces a condition with zustimmen at the end.
+Although the evidence is incomplete, it allows an initial assessment.|Wenngleich die Belege unvollständig sind, erlauben sie eine erste Einschätzung.|Wenngleich|Wenngleich|Wenngleich introduces a concessive clause ending in sind.
+The results were not only documented but also independently checked.|Die Ergebnisse wurden nicht nur dokumentiert, sondern auch unabhängig geprüft.|Die Ergebnisse|nicht nur|Nicht nur ... sondern auch links the two participial descriptions.
+The more precisely the aim is defined, the easier the evaluation becomes.|Je präziser das Ziel definiert wird, desto leichter fällt die Bewertung.|Je präziser|desto|The je clause ends in wird; fällt follows the desto comparative phrase.
+The objection is understandable, yet it does not change the conclusion.|Der Einwand ist nachvollziehbar, doch er ändert nichts am Ergebnis.|Der Einwand|doch|Doch links the contrasting main clause without subordinating its verb.
+Unless new evidence emerges, the decision remains valid.|Sofern keine neuen Belege auftauchen, bleibt die Entscheidung gültig.|Sofern|Sofern|Sofern keine expresses the condition; bleibt follows the fronted clause.
+Regardless of the outcome, the procedure must be documented.|Unabhängig vom Ergebnis muss das Verfahren dokumentiert werden.|Unabhängig vom|Unabhängig|The fronted prepositional phrase is followed by muss, then the subject.
+The measure is necessary, even if it is unpopular.|Die Maßnahme ist notwendig, auch wenn sie unpopulär ist.|Die Maßnahme|auch wenn|Auch wenn introduces a concessive clause with ist at the end.
+The concerns are serious, but the opportunities should also be considered.|Die Bedenken sind ernst, jedoch sollten auch die Chancen berücksichtigt werden.|Die Bedenken|jedoch|After initial jedoch in the second main clause, sollten precedes the subject.
+The less clear the rules are, the more frequently conflicts arise.|Je unklarer die Regeln sind, desto häufiger entstehen Konflikte.|Je unklarer|desto|Je pairs with desto; entstehen follows the comparative phrase häufiger.
+Although the analysis is detailed, some questions remain open.|Obgleich die Analyse ausführlich ist, bleiben einige Fragen offen.|Obgleich|Obgleich|Obgleich introduces a concessive subordinate clause with ist at the end.
+Provided that the deadline is met, the contract can be extended.|Sofern die Frist eingehalten wird, kann der Vertrag verlängert werden.|Sofern|Sofern|The conditional clause ends with wird; kann starts the main clause.
+The more carefully the sources are checked, the more reliable the statement becomes.|Je sorgfältiger die Quellen geprüft werden, desto verlässlicher wird die Aussage.|Je sorgfältiger|desto|The subordinate passive clause ends in werden; wird follows the desto phrase.
+Despite the repeated warnings, no action was taken.|Trotz der wiederholten Warnungen wurden keine Maßnahmen ergriffen.|Trotz der|Trotz|The trotz phrase occupies first position; plural wurden follows it.
+The data are indeed limited, but they permit a cautious forecast.|Die Daten sind zwar begrenzt, erlauben aber eine vorsichtige Prognose.|Die Daten|zwar|Zwar and aber express the concession and contrast while sharing the subject.
+@grammar-C1
+Konjunktiv I: Der Minister erklärt, er ___ zuversichtlich.|sei|Sei is the distinct Konjunktiv I form of sein for a singular reported subject.
+Konjunktiv I: Die Zeugin sagt, sie ___ den Wagen gesehen.|habe|The reported past event uses habe plus the participle gesehen.
+Konjunktiv I: Die Firma teilt mit, die Lieferung ___ morgen an.|komme|The finite reported form is komme; an remains separated in this main clause.
+Konjunktiv I: Der Arzt erklärt, die Patientin ___ sich erholen.|müsse|The singular reported modal is müsse, followed by the infinitive erholen.
+Konjunktiv I: Die Sprecherin betont, es ___ Fortschritte.|gebe|Gebe is the distinct Konjunktiv I form of geben in es gebe.
+Konjunktiv I: Der Vorsitzende sagt, der Plan ___ unverändert.|bleibe|The reported third-person singular form is bleibe.
+Konjunktiv I: Der Zeuge berichtet, er ___ sofort nach Hause gegangen.|sei|The reported past with gehen uses sei plus gegangen.
+Konjunktiv I: Die Leiterin erklärt, jeder ___ teilnehmen.|könne|The reported modal form is könne, followed by teilnehmen.
+Konjunktiv I: Das Unternehmen meldet, der Umsatz ___ gestiegen.|sei|The reported completed change uses sei plus gestiegen.
+Konjunktiv I: Die Autorin sagt, sie ___ an einem neuen Buch.|arbeite|The Konjunktiv I form for the singular subject is arbeite.
+Konjunktiv I: Der Bericht hält fest, die Anlage ___ sicher.|sei|Sei reports the assessment without changing it into an assertion by the narrator.
+Konjunktiv I: Die Behörde erklärt, der Antrag ___ vollständig vor.|liege|The reported singular finite form is liege; vor closes the separable verb vorliegen.
+Konjunktiv I: Die Zeugin betont, sie ___ sich genau an den Vorfall.|erinnere|The reported form is erinnere; sich is the reflexive pronoun and an den Vorfall identifies the event.
+Konjunktiv I: Der Sprecher sagt, der Ausschuss ___ morgen.|tage|The singular Konjunktiv I form of tagen is tage.
+Konjunktiv I: Die Ministerin erklärt, der Vorschlag ___ geprüft worden.|sei|The reported passive Perfekt uses sei geprüft worden.
+Konjunktiv I: Der Fahrer berichtet, er ___ rechtzeitig gebremst.|habe|The reported past event uses habe gebremst.
+Konjunktiv I: Die Kundin erklärt, sie ___ eine Rückerstattung.|wünsche|The reported third-person singular form of wünschen is wünsche.
+Konjunktiv I: Der Leiter betont, niemand ___ den Raum betreten.|dürfe|Dürfe is the targeted Konjunktiv I modal form; betreten remains an infinitive.
+Konjunktiv I: Die Sprecherin erklärt, die Sitzung ___ um zehn Uhr.|beginne|The reported singular finite form of beginnen is beginne.

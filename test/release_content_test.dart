@@ -25,8 +25,8 @@ void main() {
         File('assets/missions_catalog_v1.json').readAsStringSync());
     final catalog = await loadLearningCatalog();
     expect(missions.length, 30);
-    expect(catalog.words.length, 549);
-    expect((await loadOfflineVocabulary()).words.length, 1608);
+    expect(catalog.words.length, 609);
+    expect((await loadOfflineVocabulary()).words.length, 1668);
     final ids = catalog.words.map((w) => w.item.id).toSet();
     for (final m in missions) {
       expect(m.steps.length, 10);
